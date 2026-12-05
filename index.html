@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlujoStock — Saber cuánto ganas, de verdad</title>
+<meta name="description" content="La app del almacén de barrio: vende, cobra, controla el stock y te dice cuánto ganaste de verdad, cuánto debes y cuánto es tuyo. Funciona sin señal.">
+<meta property="og:title" content="FlujoStock — Saber cuánto ganas, de verdad">
+<meta property="og:description" content="La app del almacén de barrio. Ganancia real, fiados, facturas por pagar y los 4 estados financieros. Funciona sin señal.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#7cb97c">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+/* ============================================================
+   FlujoStock — landing
+   Paleta y lenguaje visual copiados de la APP (css/main.css),
+   no inventados: la landing y el producto tienen que verse
+   como la misma cosa. Iconos del set real (js/core/icons.js).
+   ============================================================ */
+:root{
+  --bg:#f4f7f2; --surface:#ffffff; --surface-soft:#eef4ec;
+  --brand:#7cb97c; --brand-deep:#5e9e5e; --brand-ink:#3f7a3f; --brand-soft:#dcecdb;
+  --ink:#1c2a1f; --ink-soft:#5b6b5f; --line:#dfe7dd;
+  --danger:#d96b5f; --warn:#d9a45f;
+  --radius:14px; --radius-lg:20px;
+  --shadow:0 1px 2px rgba(28,42,31,.05), 0 8px 24px rgba(28,42,31,.06);
+  --shadow-lg:0 2px 4px rgba(28,42,31,.06), 0 18px 44px rgba(28,42,31,.10);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-size:16px;overflow-x:hidden;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{line-height:1.14;letter-spacing:-.025em;font-weight:760}
+h1{font-size:clamp(31px,6.4vw,56px)}
+h2{font-size:clamp(24px,4.3vw,35px);margin-bottom:14px}
+h3{font-size:17px;margin-bottom:6px}
+p{color:var(--ink-soft)}
+a{color:var(--brand-ink)}
+::selection{background:var(--brand-soft);color:var(--ink)}
+
+/* ---------- iconos: mismo lenguaje que la app ---------- */
+.ico{width:24px;height:24px;flex:none;display:block;color:var(--brand-ink)}
+.ico-g{width:21px;height:21px}
+.ico-p{width:21px;height:21px}
+.ico-paso{width:26px;height:26px;margin-bottom:13px}
+
+/* ---------- LOGO REAL: la caja verde con la bolsa, como .logobox de la app --- */
+.logobox{
+  display:inline-grid;place-items:center;flex:none;
+  background:var(--brand);color:#fff;
+  box-shadow:0 2px 8px rgba(124,185,124,.38);
+}
+.logobox svg{display:block}
+
+/* ---------- animaciones ---------- */
+@keyframes fx-subir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fx-aparecer{from{opacity:0}to{opacity:1}}
+@keyframes fx-pulso{
+  0%,100%{box-shadow:0 0 0 0 rgba(124,185,124,.55)}
+  70%{box-shadow:0 0 0 14px rgba(124,185,124,0)}
+}
+@keyframes fx-flotar{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+@keyframes fx-brillo{
+  0%{background-position:-140% 0}
+  100%{background-position:240% 0}
+}
+@keyframes fx-deslizar{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+
+.hero h1{animation:fx-subir .62s var(--ease) both}
+.hero .sub{animation:fx-subir .62s .09s var(--ease) both}
+.hero .acciones{animation:fx-subir .62s .17s var(--ease) both}
+.cifra{animation:fx-subir .62s .25s var(--ease) both, fx-flotar 7s 1.2s ease-in-out infinite}
+
+/* reveal al hacer scroll (lo activa el IntersectionObserver) */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease), transform .6s var(--ease)}
+.reveal.visto{opacity:1;transform:none}
+
+/* ---------- barra ---------- */
+.barra{
+  position:sticky;top:0;z-index:50;
+  background:rgba(244,247,242,.86);
+  backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);
+  border-bottom:1px solid transparent;transition:border-color .25s, box-shadow .25s, background .25s;
+}
+.barra.pegada{border-bottom-color:var(--line);box-shadow:0 1px 12px rgba(28,42,31,.05);background:rgba(244,247,242,.96)}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:14px}
+.marca{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17.5px;letter-spacing:-.03em}
+.cta-barra{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--brand-ink);color:#fff;text-decoration:none;font-weight:700;
+  padding:10px 17px;border-radius:10px;font-size:14px;white-space:nowrap;
+  transition:background .18s, transform .18s;
+}
+.cta-barra:hover{background:#356635;transform:translateY(-1px)}
+.cta-barra .ico{width:16px;height:16px;color:#fff}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 60px;overflow:hidden}
+/* DOS COLUMNAS: sin esto el hero dejaba un hueco a la derecha en desktop,
+   porque el texto mide ~52ch y la cifra 448px dentro de un contenedor de 960. */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:52px;align-items:center}
+.hero .col-txt{min-width:0}
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:34px}
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(980px 420px at 82% -14%, var(--brand-soft), transparent 64%),
+    radial-gradient(620px 320px at 6% 106%, rgba(124,185,124,.13), transparent 70%);
+}
+.hero .wrap{position:relative}
+.hero h1{max-width:17ch}
+.hero .sub{font-size:clamp(16px,2.4vw,19px);margin-top:17px;max-width:53ch}
+.hero .sub b{color:var(--ink);font-weight:650}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  text-decoration:none;font-weight:730;padding:14px 23px;border-radius:11px;font-size:15px;
+  border:1.5px solid transparent;cursor:pointer;
+  transition:background .18s, border-color .18s, transform .18s, box-shadow .18s;
+}
+.btn .ico{width:18px;height:18px}
+.btn.go{background:var(--brand-ink);color:#fff;box-shadow:0 3px 12px rgba(63,122,63,.26)}
+.btn.go .ico{color:#fff}
+.btn.go:hover{background:#356635;transform:translateY(-2px);box-shadow:0 7px 20px rgba(63,122,63,.30)}
+.btn.go:active{transform:translateY(0)}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
+
+/* ---------- la cifra ---------- */
+.cifra{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-lg);
+  max-width:400px;justify-self:end;width:100%;
+}
+@media(max-width:900px){ .cifra{justify-self:stretch;max-width:none;margin-top:6px} }
+
+/* ---------- columna visual: cifra + el "chat" que resume la promesa ---------- */
+.col-visual{display:grid;gap:14px;justify-items:end}
+@media(max-width:900px){ .col-visual{justify-items:stretch} }
+
+.mini-chat{display:grid;gap:9px;max-width:400px;width:100%}
+.mini-msg{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;
+  padding:13px 16px;font-size:14px;box-shadow:0 1px 3px rgba(28,42,31,.05);
+  animation:fx-subir .6s var(--ease) both;
+}
+.mini-msg b{display:block;color:var(--ink);font-weight:720;margin-bottom:2px}
+.mini-msg span{color:var(--ink-soft);font-size:13px;line-height:1.45;display:block}
+.mini-msg.app{
+  background:var(--brand-soft);border-color:#c9e2c7;border-radius:14px 14px 4px 14px;
+  margin-left:38px;animation-delay:.14s;
+}
+.mini-msg.app b{color:var(--brand-ink)}
+.mini-msg .mini-sub{color:#3d6b3b;font-weight:600}
+@media(max-width:900px){ .mini-msg.app{margin-left:24px} }
+.cifra .lbl{display:flex;align-items:center;gap:8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.095em;color:var(--ink-soft);font-weight:800}
+.cifra .lbl .ico{width:15px;height:15px}
+.cifra .val{font-size:39px;font-weight:800;letter-spacing:-.035em;margin:5px 0 13px;font-variant-numeric:tabular-nums}
+.cifra .fila{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}
+.cifra .fila span:first-child{color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.cifra .fila .ico{width:15px;height:15px;color:var(--ink-soft)}
+.cifra .fila b{font-variant-numeric:tabular-nums}
+.cifra .fila.neg b{color:var(--danger)}
+
+/* ---------- secciones ---------- */
+section.pad{padding:62px 0;position:relative}
+section.alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-hd{margin-bottom:28px}
+.sec-hd .kicker{
+  display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--brand-ink);margin-bottom:10px;
+}
+.sec-hd .kicker::after{
+  content:"";display:block;width:34px;height:2px;border-radius:2px;background:var(--brand);
+  transform-origin:left;animation:fx-deslizar .7s var(--ease) both;
+}
+.lead{font-size:17px;max-width:61ch;margin-bottom:0}
+
+/* ---------- pasos ---------- */
+.pasos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(212px,1fr))}
+.paso{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:21px;transition:transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s;
+}
+section.alt .paso{background:var(--bg)}
+.paso:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#cfe2cf}
+.paso .n{
+  display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;
+  border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);
+  font-weight:800;font-size:13px;margin-bottom:11px;
+}
+.paso p{font-size:14.5px}
+
+/* ---------- preguntas ---------- */
+.preguntas{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(268px,1fr))}
+.pregunta{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:19px 21px;transition:transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s;
+}
+.pregunta:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#cfe2cf}
+.pregunta-hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.pregunta-hd .ico{margin-top:2px}
+.pregunta q{display:block;font-weight:760;color:var(--ink);font-size:15.5px;quotes:none}
+.pregunta p{font-size:14px}
+.pregunta b{color:var(--ink)}
+
+/* ---------- grupos de funciones ---------- */
+.grupos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(232px,1fr))}
+.grupo{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:19px;transition:transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s;
+}
+.grupo:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#cfe2cf}
+.grupo-hd{display:flex;align-items:center;gap:9px;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.grupo h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.095em;color:var(--brand-ink);margin:0}
+.grupo ul{list-style:none;display:grid;gap:8px}
+.grupo li{font-size:14px;color:var(--ink-soft);padding-left:20px;position:relative}
+.grupo li::before{
+  content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;
+  border-radius:50%;background:var(--brand);transition:transform .2s var(--ease);
+}
+.grupo:hover li::before{transform:scale(1.25)}
+
+/* ---------- offline ---------- */
+.offline{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(252px,1fr))}
+.offline .card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:23px;
+  transition:transform .22s var(--ease), box-shadow .22s var(--ease);
+}
+.offline .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+
+/* ---------- precio ---------- */
+.precio-card{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:2px solid var(--brand-deep);border-radius:var(--radius-lg);
+  padding:32px;max-width:495px;box-shadow:var(--shadow-lg);
+}
+.precio-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.62) 50%,transparent 66%);
+  background-size:260% 100%;animation:fx-brillo 5.5s ease-in-out infinite;
+}
+.precio-card .tag{font-size:11.5px;text-transform:uppercase;letter-spacing:.095em;font-weight:800;color:var(--brand-ink);position:relative}
+.precio-card .monto{font-size:45px;font-weight:800;letter-spacing:-.04em;margin:9px 0 0;font-variant-numeric:tabular-nums;position:relative}
+.precio-card .monto small{font-size:15px;font-weight:600;color:var(--ink-soft);letter-spacing:0}
+.precio-card ul{list-style:none;display:grid;gap:9px;margin:21px 0 25px;padding-top:21px;border-top:1px solid var(--line);position:relative}
+.precio-card li{font-size:14.5px;color:var(--ink-soft);padding-left:25px;position:relative}
+.precio-card li::before{
+  content:"";position:absolute;left:0;top:5.5px;width:10px;height:5.5px;
+  border-left:2px solid var(--brand-deep);border-bottom:2px solid var(--brand-deep);
+  transform:rotate(-45deg);
+}
+.precio-card li b{color:var(--ink)}
+.precio-card .btn{width:100%;position:relative}
+.precio-card .btn.go{animation:fx-pulso 3.4s 1.6s infinite}
+
+/* ---------- garantía ---------- */
+.garantia{
+  margin-top:24px;background:var(--brand-soft);border:1px solid #c9e2c7;
+  border-radius:var(--radius-lg);padding:26px 28px;max-width:655px;
+}
+.garantia h3{color:var(--brand-ink);font-size:16px;margin-bottom:13px;display:flex;align-items:center;gap:10px}
+.garantia h3 .ico{color:var(--brand-ink)}
+.garantia ul{list-style:none;display:grid;gap:9px}
+.garantia li{font-size:14.5px;color:#33502f;padding-left:23px;position:relative}
+.garantia li::before{
+  content:"";position:absolute;left:2px;top:6.5px;width:8.5px;height:5px;
+  border-left:2px solid var(--brand-ink);border-bottom:2px solid var(--brand-ink);
+  transform:rotate(-45deg);
+}
+.garantia b{color:#24401f}
+
+/* ---------- FAQ desplegable ---------- */
+.faq{max-width:720px}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:first-child{border-top:1px solid var(--line)}
+.faq-item summary{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:17px 2px;cursor:pointer;font-weight:720;font-size:15.5px;color:var(--ink);
+  list-style:none;transition:color .18s;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:hover{color:var(--brand-ink)}
+.faq-mas{
+  position:relative;width:17px;height:17px;flex:none;border-radius:50%;
+  background:var(--brand-soft);transition:transform .28s var(--ease), background .2s;
+}
+.faq-mas::before,.faq-mas::after{
+  content:"";position:absolute;left:50%;top:50%;background:var(--brand-ink);border-radius:1px;
+  transform:translate(-50%,-50%);
+}
+.faq-mas::before{width:9px;height:2px}
+.faq-mas::after{width:2px;height:9px;transition:opacity .2s}
+.faq-item[open] .faq-mas{transform:rotate(90deg)}
+.faq-item[open] .faq-mas::after{opacity:0}
+.faq-item p{padding:0 2px 18px;font-size:14.5px;max-width:62ch;animation:fx-aparecer .3s var(--ease) both}
+
+/* ---------- final ---------- */
+.final{position:relative;background:var(--ink);color:#eaf1ea;padding:66px 0;overflow:hidden}
+.final::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(720px 320px at 74% 0%, rgba(124,185,124,.20), transparent 68%);
+}
+.final .wrap{position:relative}
+.final h2{color:#fff}
+.final p{color:#b6c6b8}
+.final .btn.go{background:var(--brand);color:var(--ink);box-shadow:0 3px 14px rgba(124,185,124,.34)}
+.final .btn.go .ico{color:var(--ink)}
+.final .btn.go:hover{background:#8fc98f;box-shadow:0 8px 24px rgba(124,185,124,.42)}
+
+footer{padding:32px 0;font-size:13px;color:var(--ink-soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+
+/* ---------- móvil ---------- */
+@media(max-width:600px){
+  .hero{padding:40px 0 38px}
+  .hero::before{background:radial-gradient(620px 300px at 88% -10%, var(--brand-soft), transparent 68%)}
+  .cifra{padding:19px 20px}
+  .cifra .val{font-size:33px}
+  section.pad{padding:46px 0}
+  .precio-card{padding:26px}
+  .precio-card .monto{font-size:39px}
+  .garantia{padding:22px 21px}
+  .cta-barra .tx{display:none}
+  .cta-barra{padding:10px 12px}
+  .barra .wrap{height:58px}
+}
+
+/* accesibilidad: quien pide menos movimiento, no recibe animaciones */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="barra" id="barra">
+  <div class="wrap">
+    <span class="marca"><span class="logobox" style="width:38px;height:38px;border-radius:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:21px;height:21px"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></span> FlujoStock</span>
+    <a class="cta-barra" href="https://wa.me/56935078422?text=Hola%2C%20quiero%20ver%20FlujoStock%20en%20mi%20almac%C3%A9n"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9a8.4 8.4 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5z"/></svg><span class="tx">Hablar por WhatsApp</span></a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+   <div class="col-txt">
+    <h1>Saber cuánto ganas. De verdad.</h1>
+    <p class="sub">
+      Tu almacén vende, cobra y repone todos los días. Pero si te preguntan
+      <b>«¿cuánto ganaste este mes?»</b>, la respuesta honesta es <b>«no sé bien»</b>.
+      FlujoStock lo calcula solo, con lo que ya haces.
+    </p>
+    <div class="acciones">
+      <a class="btn go" href="https://wa.me/56935078422?text=Hola%2C%20quiero%20probar%20FlujoStock">Probar en mi almacén</a>
+      <a class="btn sec" href="#como">Ver cómo funciona</a>
+    </div>
+
+   </div>
+   <div class="col-visual">
+    <div class="cifra">
+      <div class="lbl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg> Lo que te dice la app</div>
+      <div class="val">$178.050</div>
+      <div class="fila"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.5 11.5 11 14 15.5 9.5"/></svg> Es tuyo</span><b>$178.050</b></div>
+      <div class="fila"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg> Tienes</span><b>$186.050</b></div>
+      <div class="fila neg"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M9 6V4a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 4v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Debes</span><b>−$8.000</b></div>
+    </div>
+    <div class="mini-chat" aria-hidden="true">
+      <div class="mini-msg"><b>¿Cuánto gané este mes?</b><span>Ahí está tu respuesta, sin adivinar.</span></div>
+      <div class="mini-msg app"><b>Ganaste $178.050.</b><span class="mini-sub">Tienes $186.050 · debes $8.000</span></div>
+    </div>
+   </div>
+  </div>
+</section>
+
+<section class="pad" id="problema">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">El problema</div>
+      <h2>El problema no es vender. Es no saber.</h2>
+      <p class="lead">Un almacén de barrio vende bien. Pero la plata se va en tres lugares que nadie anota: mercadería que se vence, gente que queda debiendo, y compras que se pagaron dos veces porque nadie sabía que ya estaban pagadas.</p>
+    </div>
+    <div class="pasos">
+      <article class="paso reveal"><svg class="ico ico-paso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M9 6V4a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 4v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg><h3>Se vence mercadería</h3><p>Sin saber qué rota y qué no, compras de lo que no sale y se te vence en el estante.</p></article>
+      <article class="paso reveal"><svg class="ico ico-paso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><polyline points="12 7 12 12 15 14"/><polyline points="17 3 21 3 21 7"/><line x1="21" y1="3" x2="17" y2="7"/></svg><h3>Se te olvida quién debe</h3><p>El fiado vive en un cuaderno o en la cabeza. Cuando se pierde, no se cobra.</p></article>
+      <article class="paso reveal"><svg class="ico ico-paso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><h3>No sabes cuánto debes</h3><p>Llegan las facturas del proveedor y nadie sabe cuál vence hoy y cuál ya pagaste.</p></article>
+      <article class="paso reveal"><svg class="ico ico-paso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg><h3>No sabes qué es tuyo</h3><p>Ganaste, pero ¿cuánto de eso puedes sacar sin quedarte sin mercadería?</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="como">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Cómo funciona</div>
+      <h2>Cómo funciona, sin vueltas</h2>
+      <p class="lead">Los mismos pasos que ya haces en el mesón. La diferencia es que quedan anotados y la cuenta la hace la app.</p>
+    </div>
+    <div class="pasos">
+      <article class="paso reveal"><div class="n">1</div><h3>Pasas el código por la cámara</h3><p>Tocas el producto, escaneas el envase y cobras. La venta queda anotada con su vuelto y su comprobante.</p></article>
+      <article class="paso reveal"><div class="n">2</div><h3>Cuando llega el camión, confirmas</h3><p>Miras qué llegó, escribes el costo y la app suma el stock. Te pregunta si quieres anotar la factura para no olvidar el vencimiento.</p></article>
+      <article class="paso reveal"><div class="n">3</div><h3>La app hace la cuenta</h3><p>Ganancia real (ingresos − costo − mermas), IVA del mes, quién te debe y cuánto debes tú.</p></article>
+      <article class="paso reveal"><div class="n">4</div><h3>Abres «¿Dónde está la plata?»</h3><p>Una pantalla. Qué tienes, qué debes y qué es tuyo de verdad. Nada más.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="preguntas">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Lo que importa</div>
+      <h2>Las preguntas que de verdad importan</h2>
+      <p class="lead">No son funciones. Son las cosas que un almacenero quiere saber y hoy no puede contestar.</p>
+    </div>
+    <div class="preguntas">
+        <article class="pregunta reveal">
+          <div class="pregunta-hd"><svg class="ico ico-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg><q>¿Cuánto gané?</q></div>
+          <p>No lo que vendiste: lo que <b>ganaste</b>. Ingresos menos el costo de lo vendido, menos lo que se perdió.</p>
+        </article>
+        <article class="pregunta reveal">
+          <div class="pregunta-hd"><svg class="ico ico-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg><q>¿Qué tengo y qué debo?</q></div>
+          <p>Tu mercadería en el estante, lo que te deben, y enfrente las facturas del proveedor.</p>
+        </article>
+        <article class="pregunta reveal">
+          <div class="pregunta-hd"><svg class="ico ico-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><polyline points="12 7 12 12 15 14"/><polyline points="17 3 21 3 21 7"/><line x1="21" y1="3" x2="17" y2="7"/></svg><q>¿Quién me debe?</q></div>
+          <p>Cada cliente, cuánto lleva debiendo y desde cuándo. Un abono queda registrado y el día que cobra, la plata entra.</p>
+        </article>
+        <article class="pregunta reveal">
+          <div class="pregunta-hd"><svg class="ico ico-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13.5"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><q>¿Qué se me va a acabar?</q></div>
+          <p>Antes de que se acabe, no después. Los productos del estante de arriba, no los que tocaste dos veces.</p>
+        </article>
+        <article class="pregunta reveal">
+          <div class="pregunta-hd"><svg class="ico ico-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><q>¿Cuándo vence la factura?</q></div>
+          <p>La app te avisa esta semana, no el día que vence. Y si no le pusiste plazo, te lo dice en vez de inventarlo.</p>
+        </article>
+        <article class="pregunta reveal">
+          <div class="pregunta-hd"><svg class="ico ico-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg><q>¿Cuánta plata puedo sacar?</q></div>
+          <p>Lo que ganaste, más tus aportes, menos tus retiros. Puede ser negativo — y si lo es, te lo dice.</p>
+        </article>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="funciones">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Todo incluido</div>
+      <h2>Todo lo que trae</h2>
+      <p class="lead">Esto no es una lista de deseos. Todo lo que está abajo funciona hoy en la app.</p>
+    </div>
+    <div class="grupos">
+        <article class="grupo reveal">
+          <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg><h4>Vender</h4></div>
+          <ul><li>Cobro con vuelto y desglose de billetes</li><li>Escáner de código de barras con la cámara</li><li>Comprobante con folio propio</li><li>Efectivo, transferencia, tarjeta y fiado</li></ul>
+        </article>
+        <article class="grupo reveal">
+          <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><h4>Mercadería</h4></div>
+          <ul><li>Catálogo con costo, precio y categoría</li><li>Costo por unidad o por kilo</li><li>Carga rápida por escaneo</li><li>Editar precios sin perder el historial</li></ul>
+        </article>
+        <article class="grupo reveal">
+          <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg><h4>El dinero</h4></div>
+          <ul><li>Ganancia real de hoy, semana o mes</li><li>Los 4 estados financieros</li><li>IVA del mes: débito menos crédito</li><li>Fiados y facturas por pagar</li></ul>
+        </article>
+        <article class="grupo reveal">
+          <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><h4>Tu plata</h4></div>
+          <ul><li>Aportes y retiros del dueño</li><li>Cuánto puedes sacar sin quedarte sin mercadería</li><li>El retiro no es gasto: no baja tu ganancia</li></ul>
+        </article>
+        <article class="grupo reveal">
+          <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 4 22 10 16 10"/><polyline points="2 20 2 14 8 14"/><path d="M20 15a8 8 0 0 1-14.7 3.5L2 14"/><path d="M4 9a8 8 0 0 1 14.7-3.5L22 10"/></svg><h4>Revisar</h4></div>
+          <ul><li>Qué se va a agotar y qué comprar</li><li>Qué producto te da la plata</li><li>Mermas valoradas al costo</li><li>Pedido sugerido por proveedor</li></ul>
+        </article>
+        <article class="grupo reveal">
+          <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.5 11.5 11 14 15.5 9.5"/></svg><h4>Sin señal</h4></div>
+          <ul><li>Funciona completa sin internet</li><li>Todo se guarda en tu teléfono</li><li>Sincroniza solo cuando vuelve la señal</li><li>Respaldo que tú puedes iniciar</li></ul>
+        </article>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="sininternet">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Sin señal</div>
+      <h2>Si se cae la señal, tu almacén no se cae contigo</h2>
+      <p class="lead">La app funciona entera sin internet. Vendes, cobras, cargas y cuadras igual. Cuando vuelve la señal, sincroniza sola.</p>
+    </div>
+    <div class="offline">
+      <article class="card reveal"><h3>Nada se pierde si se corta</h3><p>La venta se guarda en el teléfono al instante. La subida al servidor es un trabajo aparte que nunca bloquea la pantalla.</p></article>
+      <article class="card reveal"><h3>Tus datos son de tu almacén</h3><p>Cada almacén trabaja aislado. Lo que vendes, tus costos y tus márgenes no se mezclan con ningún otro local.</p></article>
+      <article class="card reveal"><h3>Te los puedes llevar</h3><p>La app tiene respaldo. Si un día te vas, te vas con tu información. No te la quedamos.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="precio">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Precio</div>
+      <h2>Un precio, sin letra chica</h2>
+      <p class="lead">Un solo pago mensual por almacén. Sin costo de instalación, sin contrato de permanencia, sin cobro por usuario.</p>
+    </div>
+
+    <div class="precio-card reveal">
+      <div class="tag">Plan único · por almacén</div>
+      <div class="monto">$25.000 <small>CLP al mes</small></div>
+      <ul>
+        <li>Todo el sistema completo, <b>desde el primer día</b></li>
+        <li><b>Funciona sin señal</b> y sincroniza solo</li>
+        <li>Escáner de códigos con la cámara</li>
+        <li>Mermas valoradas al costo real</li>
+        <li>Aviso de quiebres y pedido sugerido</li>
+        <li>Los 4 estados financieros</li>
+        <li>Fiados, facturas y IVA del mes</li>
+        <li>Respaldo que tú puedes iniciar</li>
+        <li><b>Sin contrato</b>: te vas cuando quieras</li>
+      </ul>
+      <a class="btn go" href="https://wa.me/56935078422?text=Hola%2C%20quiero%20contratar%20FlujoStock">Empezar</a>
+    </div>
+
+    <div class="garantia reveal">
+      <h3><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.5 11.5 11 14 15.5 9.5"/></svg> Lo que hacemos para que no arriesgues nada</h3>
+      <ul>
+        <li><b>Te cargamos los productos.</b> No te dejamos con un tutorial: si quieres, cargamos tu catálogo contigo.</li>
+        <li><b>Se prueba en tu mesón.</b> Lo usas con tus clientes antes de decidir.</li>
+        <li><b>Garantía de 30 días.</b> Si en un mes no te sirve, te devolvemos la plata. Sin preguntas.</li>
+        <li><b>Tus datos son tuyos.</b> Te los puedes llevar cuando quieras, incluso si decides no seguir.</li>
+        <li><b>Sin contrato.</b> Si un mes no lo quieres, no lo pagas. No hay multa ni permanencia.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="faq">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Preguntas</div>
+      <h2>Lo que preguntan antes de partir</h2>
+    </div>
+    <div class="faq reveal">
+        <details class="faq-item">
+          <summary>¿Y si no sé usar el celular?<span class="faq-mas" aria-hidden="true"></span></summary>
+          <p>Se lo dejamos funcionando. La carga de productos la hacemos con usted, y probamos juntos en su mesón antes de que lo use con clientes.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Y si se me rompe el teléfono?<span class="faq-mas" aria-hidden="true"></span></summary>
+          <p>Mientras tenga el respaldo al día, lo instala en otro teléfono y sus datos vuelven. El respaldo lo puede iniciar usted cuando quiera.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Funciona con la señal mala del local?<span class="faq-mas" aria-hidden="true"></span></summary>
+          <p>Sí. Funciona completa sin internet. Cuando vuelve la señal, sincroniza sola.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Me van a cobrar más por el cajero?<span class="faq-mas" aria-hidden="true"></span></summary>
+          <p>No. Es un pago por almacén, no por persona. No se cobra por usuario.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Puedo dejar de pagar cuando quiera?<span class="faq-mas" aria-hidden="true"></span></summary>
+          <p>Sí. No hay contrato de permanencia ni multa. Y sus datos se los lleva.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Esto hace boleta del SII?<span class="faq-mas" aria-hidden="true"></span></summary>
+          <p>Todavía no. Hoy entrega un comprobante con folio propio para su control. La boleta electrónica está en camino y no cobramos por ella hasta que exista.</p>
+        </details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Tu almacén ya sabe cuánto gana. Falta que lo veas tú.</h2>
+    <p class="lead" style="color:#b6c6b8;margin-top:14px">Coordinamos una prueba en tu propio almacén. Sin costo, sin compromiso.</p>
+    <div class="acciones">
+      <a class="btn go" href="https://wa.me/56935078422?text=Hola%2C%20quiero%20probar%20FlujoStock%20en%20mi%20almac%C3%A9n">Hablar por WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logobox" style="width:22px;height:22px;border-radius:7px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></span>
+    FlujoStock · hecho en Chile para almacenes de barrio · Los montos de ejemplo son ilustrativos.
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   JS mínimo, sin dependencias:
+   1. barra que se "pega" al hacer scroll
+   2. reveal de secciones al entrar en pantalla
+   Ambas degradan bien: sin JS, todo se ve igual.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var barra = document.getElementById('barra');
+  if (barra) {
+    var alScroll = function () {
+      barra.classList.toggle('pegada', window.scrollY > 8);
+    };
+    window.addEventListener('scroll', alScroll, { passive: true });
+    alScroll();
+  }
+
+  var piezas = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    /* sin soporte: mostrar todo de una, nunca dejar contenido invisible */
+    for (var i = 0; i < piezas.length; i++) piezas[i].classList.add('visto');
+    return;
+  }
+
+  var obs = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      /* escalona las tarjetas de una misma fila para que no entren en bloque */
+      var hermanos = Array.prototype.slice.call(e.target.parentNode.children);
+      var idx = hermanos.indexOf(e.target);
+      e.target.style.transitionDelay = (Math.max(0, idx) % 4) * 70 + 'ms';
+      e.target.classList.add('visto');
+      obs.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+
+  for (var j = 0; j < piezas.length; j++) obs.observe(piezas[j]);
+})();
+</script>
+
+</body>
+</html>
