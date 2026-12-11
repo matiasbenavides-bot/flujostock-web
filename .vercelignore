@@ -1,0 +1,9 @@
+# No publicar backups ni restos de trabajo
+*.bak
+*.bak.*
+*-OBSOLETA-*
+
+# Basura de sistema
+.DS_Store
+Thumbs.db
+*.log

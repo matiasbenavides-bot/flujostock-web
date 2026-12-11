@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FlujoStock</title>
+<meta name="theme-color" content="#f4f7f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<!-- ===== Barra superior (shell) ===== -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" id="logo"></span>
+    <span id="brand-nombre">FlujoStock</span>
+  </div>
+  <div class="lbl" id="top-lbl">Mi Almacén</div>
+  <div class="top-rgt">
+  <div class="act" id="btn-ajustes" title="Ajustes" role="button" aria-label="Ajustes"></div>
+</div>
+</header>
+
+<!-- ===== Zona de contenido (la vista del módulo activo se inyecta aquí) ===== -->
+<main id="app"></main>
+
+<!-- ===== Navegación inferior (un botón por módulo de vista) ===== -->
+<nav class="tabs" id="tabs"></nav>
+
+<!-- ===== CORE (orden estricto de dependencias) ===== -->
+<script src="js/core/events.js"></script>
+<script src="js/core/permisos.js"></script>
+<script src="js/core/tokens.js"></script>
+<script src="js/core/caja.js"></script>
+<script src="js/core/historial.js"></script>
+<script src="js/core/identificacion.js"></script>
+<script src="js/core/busqueda.js"></script>
+<script src="js/core/escaner.js"></script>
+<script src="js/core/escaner_ui.js"></script>
+<script src="js/core/permiso_camara.js"></script>
+<script src="js/core/comprobante.js"></script>
+<script src="js/core/dte.js"></script>
+<script src="js/core/contable.js"></script>
+<script src="js/core/rotacion.js"></script>
+<script src="js/core/icons.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/sync.js"></script>
+<script src="js/core/session.js"></script>
+<script src="js/core/seed.js"></script>
+<script src="js/core/transporte.js"></script>
+<script src="js/core/login.js"></script>
+<script src="js/core/lista_productos.js"></script>
+<script src="js/core/categorias.js"></script>
+<script src="js/core/cifra.js"></script>
+<script src="js/core/peso.js"></script>
+<script src="js/core/aviso_stock.js"></script>
+<script src="js/core/confirm.js"></script>
+<!-- DEC-FS-16 (2026-12-04): módulos 4 (proveedores que cobran) y 5 (fiados).
+     Van ANTES de respaldo.js porque el respaldo deriva sus colecciones de
+     store.colecciones, y estos core definen las entidades de esa lista. -->
+<script src="js/core/proveedores.js"></script>
+<script src="js/core/fiados.js"></script>
+<script src="js/core/porpagar.js"></script>
+<!-- DEC-FS-19 (2026-12-04): IVA / F29. `tributario` va DESPUÉS de contable
+     porque reutiliza su `ivaDebito` (fuente única), y ANTES de porpagar,
+     que lo usa para derivar el IVA de las facturas viejas. -->
+<script src="js/core/tributario.js"></script>
+<!-- DEC-FS-20 (2026-12-04): la plata del dueno (retiros y aportes). -->
+<script src="js/core/patrimonio.js"></script>
+<!-- DEC-FS-18 (2026-12-04, bloque C): el PASIVO. Compone porpagar + fiados +
+     contable; va despues de los tres y antes de respaldo.js (no toca el
+     esquema, solo lee colecciones que ya existen). -->
+<script src="js/core/pasivo.js"></script>
+<!-- DEC-FS-21 (2026-12-04, bloque D): los CUATRO ESTADOS. Compone contable +
+     pasivo + fiados + patrimonio, asi que va DESPUES de los cuatro. Es puro
+     y de solo lectura. -->
+<script src="js/core/estados.js"></script>
+<!-- DEC-FS-23 (2026-12-04, bloque E): lo que VENCE. Va despues de porpagar,
+     que es su fuente del saldo y del plazo. Puro, de solo lectura. -->
+<script src="js/core/vencimientos.js"></script>
+<script src="js/core/respaldo.js"></script>
+<script src="js/core/biblioteca.js"></script>
+<script src="js/core/boot.js"></script>
+<script src="js/core/indicador_sync.js"></script>
+
+<!-- ===== MÓDULOS (se auto-registran; los dañados se aíslan en boot) ===== -->
+<script src="js/modulos/mod_carga.js"></script>
+<script src="js/modulos/mod_abc.js"></script>
+<script src="js/modulos/mod_ventas.js"></script>
+<script src="js/modulos/mod_ventas_hist.js"></script>
+<script src="js/modulos/mod_reposicion.js"></script>
+<script src="js/modulos/mod_mermas.js"></script>
+<script src="js/modulos/mod_logistica.js"></script>
+<script src="js/modulos/mod_analisis.js"></script>
+<script src="js/modulos/mod_prediccion.js"></script>
+<script src="js/modulos/mod_datos.js"></script>
+<script src="js/modulos/mod_catalogo.js"></script>
+<script src="js/modulos/mod_solicitar.js"></script>
+<script src="js/modulos/mod_categorias.js"></script>
+<script src="js/modulos/mod_precios.js"></script>
+<script src="js/modulos/mod_editar.js"></script>
+<script src="js/modulos/mod_avisos.js"></script>
+<script src="js/modulos/mod_labtest.js"></script>
+<script src="js/modulos/mod_contable.js"></script>
+<!-- DEC-FS-14 (2026-12-04): módulo 5, quién te debe. Necesita core/fiados.js
+     (cargado arriba, antes de respaldo.js) y core/cifra.js para el cobro. -->
+<script src="js/modulos/mod_fiados.js"></script>
+<!-- DEC-FS-16 (2026-12-04): módulo 4, proveedores que cobran. Necesitan
+     core/proveedores.js y core/porpagar.js (ambos cargados antes de este punto). -->
+<script src="js/modulos/mod_proveedores.js"></script>
+<script src="js/modulos/mod_porpagar.js"></script>
+<!-- DEC-FS-19 (2026-12-04): el IVA del mes (F29). -->
+<script src="js/modulos/mod_impuestos.js"></script>
+<!-- DEC-FS-20 (2026-12-04): pantalla de la plata del dueno. -->
+<script src="js/modulos/mod_patrimonio.js"></script>
+<!-- DEC-FS-21 (2026-12-04, bloque D): los cuatro estados financieros. -->
+<script src="js/modulos/mod_estados.js"></script>
+<script src="js/modulos/mod_respaldo.js"></script>
+
+<script src="js/app.js"></script>
+<script src="demo-arranque.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Basura de sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# Backups y restos
+*.bak
+*.bak.*
+*-OBSOLETA-*
+
+# Editor
+.vscode/
+.idea/
+
+# Vercel
+.vercel

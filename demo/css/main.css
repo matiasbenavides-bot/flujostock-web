@@ -1,0 +1,1360 @@
+/* ============================================================
+   FLUJOSTOCK — main.css
+   Sistema de diseño v1 (canon aprobado por el dueño, 2026-08-30).
+   Paleta BLANCO + VERDE PASTEL; UI Densa y usable (target gama baja).
+   DEC-006: indicadores de color puro, SIN emojis.
+   ============================================================ */
+:root{
+  --bg:#f4f7f2; --surface:#ffffff; --surface-soft:#eef4ec;
+  --brand:#7cb97c; --brand-deep:#5e9e5e; --brand-soft:#dcecdb;
+  --ink:#1c2a1f; --ink-soft:#5b6b5f; --line:#dfe7dd;
+  --danger:#d96b5f; --warn:#d9a45f;
+  /* Tintes pastel suaves para marcaciones de fondo por flujo/rotación (DEC-028: leerse de un vistazo, sin saturación dura) */
+  --danger-soft:#f6e3e0; --warn-soft:#f7ead9;
+  --tap:52px; --radius:14px;
+  --shadow:0 1px 2px rgba(28,42,31,.06),0 4px 12px rgba(28,42,31,.05);
+  --font:-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.35;max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* ---------- Barra superior ---------- */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--brand-deep)}
+.topbar .brand .logo{width:26px;height:26px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;flex:none}
+.topbar .brand .logo svg{width:16px;height:16px}
+.topbar .lbl{font-size:11px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .act{font-size:16px;padding:4px 10px;color:var(--brand-deep);background:var(--surface-soft);border-radius:10px;cursor:pointer;flex:none}
+.topbar .top-rgt{display:flex;align-items:center;gap:6px;flex:none;margin-left:6px}
+
+/* ---------- Zona de contenido ---------- */
+#app{flex:1;padding:12px 14px 92px;overflow-y:auto;
+  /* Al abrir un módulo, `app.scrollIntoView` lo alinea arriba. Este margen
+     evita que el título quede pegado al borde del contenedor (2026-12-04:
+     el Dueño reportó que al tocar una card «no se veía» el contenido). */
+  scroll-margin-top:10px;
+  /* sin esto, el scroll suave a veces se corta por el rebote de iOS */
+  -webkit-overflow-scrolling:touch}
+
+/* ---------- Tabs inferiores ---------- */
+.tabs{position:sticky;bottom:0;z-index:50;display:flex;background:var(--surface);border-top:1px solid var(--line);flex:none}
+.tabs button{flex:1;border:0;background:transparent;padding:8px 2px 7px;font-size:9.5px;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:var(--font);min-width:0}
+.tabs button .ic{font-size:18px;line-height:1;height:20px}
+.tabs button .ic svg{width:19px;height:19px;fill:none}
+.tabs button.on{color:var(--brand-deep);font-weight:700}
+.tabs button.no{color:#b9c3b7}
+.tabs button.no .ic{opacity:.4}
+
+/* ---------- Secciones ---------- */
+h2.sec{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);margin:18px 4px 8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- Tarjetas ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card.pad{padding:12px}
+
+/* ---- Banner ABC (color puro, sin emoji) ---- */
+.abc{display:flex;gap:8px;margin-bottom:10px}
+.abc .blk{flex:1;text-align:center;padding:9px 4px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer}
+.abc .blk .sw{width:26px;height:26px;border-radius:8px;margin:0 auto 3px;display:block}
+/* ---- Banner ABC: feedback de toque + estado activo ---- 
+   En Vender las fichas se veían idénticas salvo un filete de 4px y el toque no
+   daba señal. Corrección (canon suave, gama baja): :active se hunde al presionar
+   (respuesta inmediata y momentánea); el .on se distingue por su sw a plenitud con
+   anillo (inactivos tenues) — SIN sombra de hundimiento para que el filtro por
+   defecto ("Todo") no parezca un botón activado todo el rato. El color del grupo
+   (rojo/naranja/verde/gris) vive en el .sw y filete inline; el ON no pinta fondo
+   de color para no falsear semántica (verde ≠ "Bajo"). */
+.abc .blk{transition:background .12s ease, transform .06s ease}
+.abc .blk:active{transform:scale(.96); filter:brightness(.93)}
+/* .on SIN sombra ni marco: el activo (p.ej. "Todo" desde el arranque) NO debe
+   verse como un botón presionado ni bordeado todo el rato. Se distingue porque
+   su sw queda a plenitud y los inactivos se ven tenues (lee el "estás acá" por
+   contraste de saturación/color, sin hundimiento ni anillo). */
+.abc .blk.on{background:#fff}
+.abc .blk.on .sw{opacity:1}
+.abc .blk:not(.on) .sw{opacity:.45; filter:saturate(.7)}
+.abc .blk:focus-visible{outline:2px solid var(--brand); outline-offset:1px}
+
+/* ---- Botón CTA ---- */
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:0;border-radius:var(--radius);background:var(--brand);color:#fff;font-size:17px;font-weight:700;box-shadow:var(--shadow);cursor:pointer;font-family:var(--font)}
+.cta:active{background:var(--brand-deep)}
+.cta.secundario{background:var(--surface-soft);color:var(--brand-deep)}
+.cta.danger{background:var(--danger)}
+
+/* ---- Producto (venta) ---- */
+.prod{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.prod .em{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);display:grid;place-items:center;font-size:16px;flex:none;color:var(--brand-deep)}
+.prod .em svg{width:20px;height:20px;fill:none}
+.prod .nm{flex:1;min-width:0}
+.prod .nm b{display:block;font-size:13.5px}
+.prod .nm span{display:block;font-size:10.5px;color:var(--ink-soft)}
+.prod .pr{text-align:right}
+.prod .pr b{display:block;font-size:14px;color:var(--brand-deep)}
+.prod .pr span{display:block;font-size:10px;color:var(--ink-soft)}
+.prod .plus{width:var(--tap);height:var(--tap);border:0;border-radius:12px;background:var(--brand-soft);color:var(--brand-deep);font-size:24px;flex:none;cursor:pointer;font-family:var(--font)}
+
+/* ---- Stepper de granel (kg) — mejor que +1 ciego ---- */
+.granel-qty{display:flex;align-items:center;gap:4px;background:var(--brand-soft);border-radius:12px;padding:4px 6px;flex:none;cursor:pointer}
+.granel-qty .stepp{width:30px;height:38px;border:0;border-radius:8px;background:var(--surface);color:var(--brand-deep);font-size:18px;cursor:pointer;font-family:var(--font);line-height:1}
+.granel-qty .valor{min-width:38px;text-align:center;font-weight:800;color:var(--brand-deep);font-size:14px;line-height:1.2}
+.granel-qty .valor span{display:block;font-size:9px;font-weight:600;color:var(--ink-soft)}
+
+/* ---- Slider hábil (carga) — INTERACTIVO con animación ---- */
+.slider-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);transition:box-shadow .15s}
+.slider-card:active{box-shadow:0 2px 6px rgba(28,42,31,.12)}
+.slider-card .lb{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.slider-card .lb b{font-size:13.5px}
+.slider-card .lb .val{font-size:15px;font-weight:800;color:var(--brand-deep);transition:transform .12s ease;display:inline-block}
+.slider-card .lb .val.pop{transform:scale(1.28);color:var(--brand)}
+/* pista del slider: el input range transparente se superpone al fill */
+.track{height:28px;border-radius:14px;background:var(--surface-soft);position:relative;overflow:hidden;border:1px solid var(--line);touch-action:none}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--brand),var(--brand-deep));border-radius:14px;transition:width .18s cubic-bezier(.22,1,.36,1)}
+.track input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;touch-action:none;z-index:2}
+/* thumb visible superpuesto (siguiendo al fill, no al input) */
+.track .thumb{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;left:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,#ffffff,#eef4ec);
+  border:2px solid var(--brand-deep);
+  box-shadow:0 1px 3px rgba(28,42,31,.28), inset 0 1px 0 rgba(255,255,255,.9);
+  transform:translate(-50%,-50%);
+  transition:left .18s cubic-bezier(.22,1,.36,1), transform .15s ease, box-shadow .15s ease, width .15s ease, height .15s ease}
+/* anillo interior sutil (efecto "botón" profesional) — top/right/bottom/left para compat. gama baja */
+.track .thumb::after{content:"";position:absolute;top:3px;right:3px;bottom:3px;left:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%, var(--brand), var(--brand-deep))}
+/* al arrastrar: crece y sube sombra (feedback táctil) */
+.track .thumb.drag{width:24px;height:24px;box-shadow:0 2px 8px rgba(28,42,31,.35), inset 0 1px 0 rgba(255,255,255,.9)}
+.track:active .fill{filter:brightness(.97)}
+.campo-rot{font-size:10px;color:var(--ink-soft);letter-spacing:.3px;margin:2px 0 4px}
+/* botón lápiz: escribir una cifra mayor al tope del slider (✎) */
+.mini-lapiz{display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--brand-deep);font-size:11px;cursor:pointer;font-family:var(--font);line-height:1.3;transition:background .12s,transform .08s}
+.mini-lapiz:active{background:var(--brand-soft);transform:scale(.92)}
+.qty-taps{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.qty-taps .stepp{flex:1;border:0;border-radius:10px;padding:12px;font-size:20px;background:var(--surface-soft);color:var(--brand-deep);cursor:pointer;font-family:var(--font);transition:background .12s,transform .08s}
+.qty-taps .stepp:active{background:var(--brand-soft);transform:scale(.94)}
+
+/* ---- Reposición por proveedor ---- */
+.sup{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px;background:var(--surface);box-shadow:var(--shadow)}
+.sup .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--brand-soft)}
+.sup .hd b{font-size:13px}
+.sup .hd span{font-size:11px;color:var(--ink-soft)}
+.sup .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line)}
+.sup .it .nm{flex:1}
+.sup .it .nm b{display:block;font-size:12.5px}
+.sup .it .nm span{display:block;font-size:10.5px;color:var(--ink-soft)}
+.sup .it .qty{color:var(--brand-deep);font-weight:700;font-size:12.5px}
+.sup .sw{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sup .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sup .sw.on{background:var(--brand)}
+.sup .sw.on::after{left:21px}
+.sup .foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{flex:1;border:0;border-radius:10px;padding:12px;font-size:13px;font-weight:700;background:var(--surface-soft);color:var(--brand-deep);cursor:pointer;font-family:var(--font)}
+.btn.go{background:var(--brand);color:#fff}
+.btn.danger{background:#fbe5e2;color:var(--danger)}
+
+/* ---- Mermas ---- */
+.merma{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.merma .em{width:38px;height:38px;border-radius:10px;background:var(--brand-soft);display:grid;place-items:center;color:var(--brand-deep);font-size:15px;flex:none}
+.merma .nm{flex:1}
+.merma .nm b{display:block;font-size:13px}
+.merma .nm span{display:block;font-size:10.5px;color:var(--ink-soft)}
+.merma .amt{text-align:right;font-weight:700;font-size:13px}
+.merma .chk{width:26px;height:26px;border:2px solid var(--line);border-radius:8px;flex:none;cursor:pointer;position:relative}
+.merma .chk.on{background:var(--brand);border-color:var(--brand)}
+.merma .chk.on::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.total-loss{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border-radius:12px;background:var(--brand-soft);border:1px solid var(--line);margin-bottom:12px}
+.total-loss b{font-size:14px}
+.total-loss .val{font-size:17px;color:var(--brand-deep);font-weight:800}
+
+/* ---- Predicción / alertas ---- */
+.alert{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.alert .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.alert .ic svg{width:20px;height:20px;fill:none}
+.alert b{display:block;font-size:13px}
+.alert span{font-size:11px;color:var(--ink-soft)}
+.alert.crit{background:#fdecea;border:1px solid #f2cfcb;color:var(--danger)}
+.alert.crit .ic{background:#fbe5e2}
+.alert.med{background:#fdf3e3;border:1px solid #f0dcba;color:var(--warn)}
+.alert.med .ic{background:#faeeda}
+.alert.good{background:var(--brand-soft);border:1px solid var(--line);color:var(--brand-deep)}
+.alert.good .ic{background:#e3f0e0}
+.suggest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.suggest .hd{display:flex;justify-content:space-between;margin-bottom:8px}
+.suggest .hd b{font-size:13px}
+.suggest .hd span{font-size:11px;color:var(--ink-soft)}
+.suggest .row{display:flex;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line);font-size:12.5px}
+.suggest .row .q{color:var(--brand-deep);font-weight:700}
+
+/* ---- Módulo dañado (degradación elegante R5) ---- */
+.mod-no{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 20px;text-align:center;color:var(--ink-soft)}
+.mod-no .big{width:54px;height:54px;border-radius:14px;background:var(--surface-soft);display:grid;place-items:center}
+.mod-no .big svg{width:26px;height:26px;fill:var(--brand-deep)}
+.mod-no b{font-size:15px;color:var(--ink)}
+.mod-no span{font-size:12px}
+
+/* ---- Utilidades ---- */
+.vacio{text-align:center;color:var(--ink-soft);padding:30px 16px;font-size:13px}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.pill.a{background:#fbe5e2;color:var(--danger)}
+.pill.b{background:#fdf3e3;color:var(--warn)}
+.pill.c{background:var(--brand-soft);color:var(--brand-deep)}
+
+/* ---- Sector de rotación (DEC-ROT-04) ------------------------------------
+ * Lenguaje visual PROPIO: NO usa rojo/ámbar/verde (que son la cobertura,
+ * DEC-FS-01) ni los colores del ABC (.pill.a/.b/.c). Usa una escala de
+ * intensidad de tinta sobre fondo neutro: barra + etiqueta, sin semáforo.
+ * Los cuatro sectores se distinguen por la INTENSIDAD de la barra, no por
+ * «peligro», para que nadie los lea como una alerta de stock.
+ * ---------------------------------------------------------------------- */
+.sector{display:flex;flex-direction:column;gap:1px;margin-top:5px;position:relative;padding-left:11px}
+.sector .bar{position:absolute;left:0;top:2px;width:3px;height:calc(100% - 4px);min-height:12px;border-radius:2px;background:var(--ink-soft);flex:none}
+.sector .txt{font-size:11px;color:var(--ink-soft);line-height:1.35;display:block}
+.sector .txt b{color:var(--ink);font-weight:700}
+.sector .sig{display:block}
+/* Intensidad decreciente: alta (barra llena y oscura) → muy baja (tenue) */
+.sector.rot-alta .bar{background:var(--brand-deep)}
+.sector.rot-alta .txt b{color:var(--brand-deep)}
+.sector.rot-corriente .bar{background:var(--brand)}
+.sector.rot-baja .bar{background:var(--ink-soft);opacity:.65}
+.sector.rot-muy_baja .bar{background:var(--ink-soft);opacity:.35}
+.sector.rot-muy_baja .txt{color:#8a968d}
+.sector.rot-sin_dato .bar{background:var(--line)}
+.sector .sil{display:block;color:var(--warn);font-weight:700}
+
+/* ---- Sector DENTRO DE UNA FILA DE ESTANTERÍA (DEC-ROT-17, T3) -----------
+ * El bloque `.sector` de arriba va a lo ANCHO de la fila (barra de alto
+ * completo + frase en dos líneas). Dentro de `.prod-fila .nm` eso aplastaría
+ * la fila, así que la versión de una línea es esta: misma barra fina, mismo
+ * significado, un renglón. Conserva la regla DEC-ROT-04: se distinguen por
+ * INTENSIDAD de tinta, NUNCA por rojo/ámbar/verde (que son la cobertura de
+ * stock) ni por los colores del ABC (.pill.a/b/c).
+ * ---------------------------------------------------------------------- */
+.sector-lin{display:flex;align-items:baseline;gap:5px;margin-top:3px;font-size:10.5px;line-height:1.3;color:var(--ink-soft)}
+.sector-lin .bar{flex:none;align-self:stretch;min-height:11px;width:3px;border-radius:2px;background:var(--ink-soft)}
+.sector-lin.rot-alta{color:var(--brand-deep);font-weight:600}
+.sector-lin.rot-alta .bar{background:var(--brand-deep)}
+.sector-lin.rot-corriente .bar{background:var(--brand)}
+.sector-lin.rot-baja{opacity:.85}
+.sector-lin.rot-baja .bar{background:var(--ink-soft);opacity:.65}
+.sector-lin.rot-muy_baja{color:#8a968d}
+.sector-lin.rot-muy_baja .bar{background:var(--ink-soft);opacity:.35}
+
+
+/* ---- Modal de merma (descartar por pérdida, desde ventas) ---- */
+.merma-modal{position:fixed;inset:0;background:rgba(28,42,31,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100;padding:0}
+.merma-modal-caja{background:var(--surface);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:16px 16px 22px;box-shadow:0 -8px 30px rgba(28,42,31,.25)}
+.merma-modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.merma-modal-hd b{font-size:15px}
+.merma-modal-cer{width:34px;height:34px;border:0;border-radius:10px;background:var(--surface-soft);font-size:20px;color:var(--ink-soft);cursor:pointer;font-family:var(--font)}
+.merma-motivos{display:flex;gap:8px;margin:12px 0}
+.merma-motivos .btn{padding:10px 8px;font-size:11.5px;white-space:nowrap}
+.merma-cantidad{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 0 14px}
+.merma-cantidad .stepp{width:48px;height:48px;border:0;border-radius:12px;background:var(--surface-soft);color:var(--brand-deep);font-size:24px;cursor:pointer;font-family:var(--font)}
+.merma-cantidad .valor{font-size:22px;font-weight:800;color:var(--ink);min-width:40px;text-align:center}
+/* Merma de GRANEL por peso exacto (g / kg con coma): botón que abre el widget de
+   balanza (core/peso). La pérdida se valora al COSTO y se muestra un resumen con
+   los gramos/kg exactos y el monto. */
+.merma-peso{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:6px 0 12px}
+.merma-peso .btn{width:100%;justify-content:center;text-align:center}
+.merma-peso-resumen{font-size:12.5px;font-weight:700;color:var(--brand-deep);text-align:center;min-height:16px}
+
+/* ---- Modal "escribir cifra" (✎) — desde Carga ---- */
+.cifra-pantalla{background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:18px 14px;font-size:26px;font-weight:800;color:var(--brand-deep);text-align:center;margin:4px 0 2px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.cifra-unidad{text-align:center;font-size:11px;color:var(--ink-soft);margin-bottom:12px}
+.cifra-teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.cifra-tecla{border:0;border-radius:12px;padding:14px 0;font-size:20px;font-weight:700;background:var(--surface);border:1px solid var(--line);color:var(--ink);cursor:pointer;font-family:var(--font);transition:transform .08s,background .12s}
+.cifra-tecla:active{transform:scale(.93);background:var(--brand-soft)}
+.cifra-tecla.acc{background:var(--surface-soft);color:var(--ink-soft)}
+.cifra-tecla.del{background:#fbe5e2;color:var(--danger)}
+.cifra-acciones{display:flex;gap:8px}
+.cifra-acciones .btn{flex:1}
+.cifra-acciones .cta{flex:1;padding:14px}
+
+/* ---------- Selector de sub-vistas (sección con varios módulos) ---------- */
+.subtab{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+.subtab-btn{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);padding:8px 14px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font);transition:background .12s,color .12s}
+.subtab-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---- Filas de SOLO ESCRITURA (Carga): tocar abre el modal numérico ---- */
+.cifra-fila{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer;transition:transform .08s,box-shadow .12s}
+.cifra-fila:active{transform:scale(.985);box-shadow:0 1px 3px rgba(28,42,31,.12)}
+.cifra-fila-etq{font-size:12.5px;color:var(--ink-soft);flex:none}
+.cifra-fila-val{flex:1;text-align:right;font-size:16px;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums;transition:transform .12s ease}
+.cifra-fila-val.pop{transform:scale(1.2)}
+.cifra-fila-accion{width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand-deep);display:grid;place-items:center;font-size:15px;flex:none}
+
+/* ---- Canasta de venta (DEC-010) — sticky sobre los tabs ---- */
+.canasta{position:fixed;left:50%;transform:translateX(-50%);bottom:60px;width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 -4px 20px rgba(28,42,31,.18);padding:12px;z-index:90;max-height:46vh;overflow-y:auto}
+.canasta.vacia{display:none}   /* sin ítems: oculta la caja (no queda bloque vacío en la vista) */
+.canasta-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.canasta-head b{font-size:14px}
+.canasta-head span{font-size:11px;color:var(--ink-soft)}
+.canasta-it{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px dashed var(--line);font-size:13px}
+.canasta-it > span:first-child{flex:1}
+.canasta-it-monto{font-weight:700;color:var(--brand-deep)}
+.canasta-quitar{width:26px;height:26px;border:0;border-radius:8px;background:var(--surface-soft);color:var(--danger);font-size:16px;cursor:pointer;flex:none;font-family:var(--font)}
+.canasta-total{display:flex;justify-content:space-between;align-items:center;padding:10px 0 8px;border-top:1px solid var(--line);margin-top:6px}
+.canasta-total b{font-size:17px;color:var(--brand-deep)}
+
+/* ---- Solicitud de compra (mod_solicitar — pendiente #3) ---- */
+/* Checkbox táctil del selector de productos */
+.checkbox-par{flex:none;display:grid;place-items:center}
+.checkbox-par input{position:absolute;opacity:0;pointer-events:none}
+.checkbox-par .box{width:30px;height:30px;border:2px solid var(--line);border-radius:9px;background:var(--surface);position:relative;display:grid;place-items:center;transition:background .12s,border-color .12s}
+.checkbox-par .box::after{content:"";width:13px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0;margin-top:-3px}
+.checkbox-par input:checked + .box{background:var(--brand);border-color:var(--brand)}
+.checkbox-par input:checked + .box::after{opacity:1}
+/* Botón ✎ de cantidad a pedir en la cesta de solicitud */
+.soli-qty{width:34px;height:34px;padding:0;background:var(--brand-soft);color:var(--brand-deep);border:0;border-radius:9px;font-size:15px;cursor:pointer;flex:none;font-family:var(--font)}
+/* Acciones compactas del historial de solicitudes (Confirmar/Cancelar) */
+.soli-acc{border:0;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--font);flex:none;white-space:nowrap}
+.soli-acc.go{background:var(--brand);color:#fff}
+.soli-acc.danger{background:#fbe5e2;color:var(--danger)}
+
+/* ============================================================
+ * PATRÓN "ESTANTERÍA DEL LOCAL" (DEC-021, 2026-09-01)
+ * Barra de categorías (chips) fija + filas compactas de producto
+ * que se EXPANDEN hacia abajo al tocarlas + búsqueda de accesorio.
+ * Resuelve: listas infinitas y fricción en tarjetas grandes cuando
+ * el vendedor conoce su mercadería (catálogo estable).
+ * ============================================================ */
+/* Escáner de búsqueda (accesorio, opcional en la vista) */
+.busc{position:sticky;top:0;z-index:40;background:var(--surface-soft);padding:8px 0 6px}
+.busc input{width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-family:var(--font);background:var(--surface);color:var(--ink);outline:none}
+.busc input:focus{border-color:var(--brand)}
+/* ---- Barra de chips de CATEGORÍA (estantería) ---- */
+.cat-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;margin-bottom:2px}
+.cat-chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);padding:8px 14px;border-radius:20px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font);transition:background .12s,color .12s,border-color .12s,transform .06s}
+.cat-chip:active{transform:scale(.93)}
+.cat-chip:focus-visible{outline:2px solid var(--brand); outline-offset:1px}
+.cat-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.cat-chip.on:active{background:var(--brand-deep);border-color:var(--brand-deep)}
+/* micro-etiqueta que distingue las dos barras de filtros del Catálogo
+   ("Queda" = por stock, "Estante" = por categoría) */
+.fil-lab{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);margin:8px 4px 3px}
+.fil-lab:first-of-type{margin-top:4px}
+/* subtítulo de la sección activa */
+.est-sec{margin:4px 2px 8px;color:var(--ink-soft);font-size:12px}
+.est-sec b{color:var(--brand-deep)}
+/* ---- Diagnóstico del escáner (DEC-FS-09) ----
+   Panel plegable dentro de Carga. Reusa el lenguaje visual de la app (tarjetas
+   .alert, filas .prod-fila) en vez de inventar uno nuevo: el Dueño ya sabe leer
+   esos elementos. */
+.diag-box{margin:4px 2px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.diag-box>summary{padding:11px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--brand-deep);list-style:none;display:flex;align-items:center;gap:8px}
+.diag-box>summary::-webkit-details-marker{display:none}
+.diag-box>summary::before{content:'▸';font-size:11px;color:var(--ink-soft);transition:transform .15s}
+.diag-box[open]>summary::before{transform:rotate(90deg)}
+.diag-box[open]>summary{border-bottom:1px solid var(--line)}
+.diag-resumen,.diag-prueba,#diag-lista{padding:10px 12px}
+.diag-prueba{border-bottom:1px solid var(--line)}
+.diag-h{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);margin:10px 0 5px}
+.diag-h:first-child{margin-top:0}
+.diag-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.diag-fila:last-child{border-bottom:0}
+.diag-fila b{font-weight:600;color:var(--ink)}
+.diag-fila code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--surface-soft,var(--line));padding:2px 6px;border-radius:5px;color:var(--brand-deep);word-break:break-all;text-align:right}
+.diag-fila.sin-cod span{color:var(--ink-soft);font-style:italic;font-size:11px}
+.diag-fila.sin-cod code{display:none}
+.diag-nota{margin:8px 0 0;font-size:11.5px;color:var(--ink-soft);line-height:1.45}
+.diag-box .alert{margin:0}
+.diag-box .alert code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:4px;word-break:break-all}
+/* ---- Filas compactas de producto (estantería) ---- */
+.prod-fila{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s;background:var(--surface);position:relative}
+/* MARCA DE FLUJO (rotación): fondo SUAVE en tinte pastel claro que cubre el alto
+   de la fila entera, distinto por flujo (se lee de un vistazo, sin saturación dura):
+     A (Alto / rápido)  → rojo lavado    var(--danger-soft)
+     B (Medio)          → naranja lavado var(--warn-soft)
+     C (Bajo)           → verde lavado   var(--brand-soft)
+   Sin emojis (DEC-006). Si el producto no tiene abc (sin flujo) queda fondo blanco.
+   Nota de especificidad: el fondo de flujo gana al estado :active simplemente al
+   pulsar; por eso el :active general de arriba queda por debajo (los bg-* vienen
+   por clase con la misma o mayor especificidad y se redefinen tras :active aquí). */
+.prod-fila.flujo-a{background:var(--danger-soft);border-left:3px solid var(--danger)}
+.prod-fila.flujo-b{background:var(--warn-soft);border-left:3px solid var(--warn)}
+.prod-fila.flujo-c{background:var(--brand-soft);border-left:3px solid var(--brand-deep)}
+
+/* ============================================================
+   SEMÁFORO DE ROTACIÓN AGRUPADO (Vender) — REDISEÑO v1
+   Pide el Dueño (2026-12-04): «separación de alto, mediano y bajo
+   flujo con colores de cada producto». Antes cada fila tenía su
+   tinte pero NO había cabecera de grupo, así que no se veía de un
+   golpe cuántos productos hay en cada nivel.
+   No reemplaza nada: `.prod-fila.flujo-*` sigue igual. Solo añade
+   la cabecera del grupo y el contenedor.
+   ============================================================ */
+.rot-grupo{margin-bottom:14px}
+.rot-hd{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:10px;margin-bottom:6px;
+        font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.rot-hd .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.rot-hd .n{margin-left:auto;font-size:10px;font-weight:800;opacity:.7}
+.rot-hd.a{background:var(--danger-soft);color:#a14337}
+.rot-hd.a .dot{background:var(--danger)}
+.rot-hd.b{background:var(--warn-soft);color:#96601a}
+.rot-hd.b .dot{background:var(--warn)}
+.rot-hd.c{background:var(--brand-soft);color:var(--brand-deep)}
+.rot-hd.c .dot{background:var(--brand-deep)}
+/* estado pulsado sobre filas sin/con flujo: ligera sombra de brand para feedback sin chocar con el tinte */
+.prod-fila:active{filter:brightness(.97)}
+/* Estado MARCADO (selector de Solicitar, DEC-030 análogo): la fila elegida
+   para pedir lleva un filete de marca verde del lado derecho del checkbox y
+   un leve teñido brand-soft — sin chocar con el tinte pastel de rotación. */
+.prod-fila.marcado{background:var(--brand-soft)}
+.prod-fila.marcado .nm b{color:var(--brand-deep)}
+.prod-fila .chk-incl{flex:none;display:grid;place-items:center;cursor:pointer;visibility:visible}
+.prod-fila .chk-incl input{position:absolute;opacity:0;pointer-events:none}
+.prod-fila .em{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.72);border:1px solid var(--line);display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--brand-deep);flex:none;letter-spacing:.4px}
+.prod-fila .nm{flex:1;min-width:0}
+.prod-fila .nm b{display:block;font-size:13.5px;line-height:1.25}
+.prod-fila .nm .stock{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+.prod-fila .precio{text-align:right;flex:none;min-width:64px}
+.prod-fila .precio b{display:block;font-size:13px;color:var(--brand-deep)}
+.prod-fila .precio span{display:block;font-size:9.5px;color:var(--ink-soft)}
+/* Chevron que rota al abrir el acordeón */
+.prod-fila .chev{flex:none;color:var(--ink-soft);font-size:11px;transition:transform .18s ease;width:16px;text-align:center}
+.prod-fila.open .chev{transform:rotate(180deg)}
+/* ---- Acordeón que se despliega HACIA ABAJO (altura cómoda) ---- */
+.prod-acordeon{overflow:hidden;max-height:0;opacity:0;transition:max-height .24s ease,opacity .18s ease;background:var(--surface-soft);border-bottom:1px solid transparent}
+.prod-acordeon.abierto{max-height:600px;opacity:1;border-bottom-color:var(--line)}
+.prod-acordeon-caja{padding:10px 12px 14px;font-size:12.5px;color:var(--ink)}
+/* Pares etiqueta/valor del detalle */
+.acc-grid{display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
+.acc-grid > *:nth-child(odd){color:var(--ink-soft);font-size:11.5px}
+.acc-grid > *:nth-child(even){font-weight:600;text-align:right;font-size:12.5px}
+/* Los BOTONES dentro de una celda del grid (ej. "Pesar kg" en Venta granel) deben
+   centrar su propio texto/etiqueta; la regla anterior (text-align:right) es solo para
+   las celdas de valor (span), no para acciones. Sin esto el texto queda pegado a la der.
+   OJO especificidad: la regla de arriba es `.acc-grid > *:nth-child(even)` = (0,2,0);
+   un selector `.acc-grid button` = (0,1,1) PIERDE contra ella. Usamos `.acc-grid .btn`
+   (= 0,2,0), que empata y, por ir DESPUÉS en el archivo, vence el text-align:right. */
+.acc-grid .btn{justify-self:stretch;text-align:center}
+/* Nota (proveedor) */
+.acc-note{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+
+/* ---- ACCIONES DENTRO DEL ACORDEÓN (usado por Vender) ---- */
+.acc-acciones{display:flex;gap:8px;margin-top:10px}
+.acc-acciones .btn,.acc-acciones .cta{flex:1;padding:11px;font-size:13px}
+/* selector de cantidad en el acordeón */
+.acc-cantidad{display:flex;align-items:center;gap:10px;margin:8px 0}
+.acc-cantidad .stepp{width:40px;height:40px;border:0;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-size:22px;cursor:pointer;flex:none;font-family:var(--font)}
+.acc-cantidad b{flex:1;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.acc-cantidad .unidad{color:var(--ink-soft);font-size:12px}
+
+/* ============================================================
+ * ALTA INCREMENTAL DE PRODUCTOS (DEC-022, 2026-09-02)
+ * Vista Carga: botón "+ Agregar producto" → modal de alta con
+ * nombre/categoría/unidad y campos SOLO ESCRITURA (stock/precio/
+ * costo). Muestra estantería de los productos ya registrados.
+ * ============================================================ */
+/* aviso superior de la vista (explica la carga incremental) */
+.carga-hint{font-size:12.5px;color:var(--ink-soft);background:var(--surface-soft);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:10px;line-height:1.4}
+.carga-hint b{color:var(--brand-deep)}
+/* modal de alta: caja ancha con scroll por si el teclado táctil tapa campos */
+.alta-modal{background:var(--surface);width:100%;max-width:480px;border-radius:18px 18px 0 0;
+  padding:16px 16px 22px;box-shadow:0 -8px 30px rgba(28,42,31,.25);max-height:88vh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch}
+.alta-modal .merma-modal-hd{margin-bottom:10px}
+/* etiqueta de cada campo del formulario */
+.alta-lb{display:block;font-size:12px;color:var(--ink-soft);font-weight:600;margin:14px 2px 6px}
+/* campo de texto (nombre, categoría libre) */
+.alta-input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);
+  border-radius:12px;font-size:15px;font-family:var(--font);background:var(--surface);color:var(--ink);outline:none}
+.alta-input:focus{border-color:var(--brand)}
+/* grupo de chips de categoría elegible */
+.alta-cats{display:flex;flex-wrap:wrap;gap:6px}
+.mini-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);padding:7px 12px;
+  border-radius:18px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);
+  transition:background .12s,color .12s,border-color .12s}
+.mini-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+/* selector segmentado de unidad */
+.alta-unidad{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-soft)}
+.alta-unidad .seg{flex:1;border:0;background:transparent;padding:11px 6px;font-size:12.5px;font-weight:600;
+  color:var(--ink-soft);cursor:pointer;font-family:var(--font)}
+.alta-unidad .seg.on{background:var(--brand);color:#fff}
+/* ajuste fino: dentro del modal de alta las filas cifra ocupan menos aire */
+.alta-modal .cifra-fila{margin-top:10px}
+.alta-modal .cifra-acciones{margin-top:4px}
+/* mensaje de error de validación */
+.alta-err{margin:4px 2px 0;font-size:12px;color:var(--danger)}
+
+/* ============================================================
+ * FLUJO RECEPCIÓN CARGA → REPOSICIÓN (DEC-023, 2026-09-02)
+ * 1) Selección en Carga (rec-item + chips). 2) Lote en Reposición
+ * (steppers de cantidad + confirmar llegada).
+ * ============================================================ */
+/* seleccionables en Carga (paso 1) */
+.rec-item{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);
+  cursor:pointer;background:var(--surface);transition:background .12s}
+.rec-item:active{background:var(--brand-soft)}
+.rec-item.on{background:var(--brand-soft)}
+.rec-item .chk-rec{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);
+  display:grid;place-items:center;font-weight:800;color:var(--brand-deep);background:var(--surface)}
+.rec-item.on .chk-rec{background:var(--brand);border-color:var(--brand);color:#fff}
+.rec-item .nm{flex:1;min-width:0}
+.rec-item .nm b{display:block;font-size:13.5px;line-height:1.25}
+.rec-item .nm .stock{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+/* tarjeta de precio por producto (paso 2) */
+.rec-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px 6px;margin-bottom:10px;box-shadow:var(--shadow)}
+.rec-card .lb{margin-bottom:6px}
+.rec-card .lb b{font-size:13px}
+.rec-unidad{display:flex;gap:6px;margin:4px 0 8px}
+.rec-unidad .seg{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+  padding:9px 4px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.rec-unidad .seg.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.rec-card .cifra-fila{margin-bottom:6px}
+/* steppers de cantidad en la recepción (Reposición) */
+.repo-stepper{display:flex;gap:6px;margin-top:8px}
+.repo-stepper .stepp{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--brand-soft);
+  color:var(--brand-deep);font-size:22px;cursor:pointer;font-family:var(--font);line-height:1}
+.repo-stepper .stepp.corr{background:#fbe5e2;color:var(--danger)}
+.repo-unit{display:block;font-size:11px;color:var(--ink-soft)}
+.cant-rec{display:block;font-size:14px;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums}
+
+/* ============================================================
+ * SECCIÓN PRODUCTOS REORGANIZADA (DEC-029, 2026-09-03)
+ * Vista Categorías (gestión maestra), Precios (ajuste precio/costo
+ * a golpe) y Editar producto. Reutiliza .prod-fila/.rec-card/.
+ * cifra-fila/.mini-chip/.alta-*; solo añade lo específico.
+ * ============================================================ */
+/* fila de categoría (gestión maestra) */
+.cat-fila{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);
+  background:var(--surface)}
+.cat-fila .em{flex:none;width:30px;height:30px;border-radius:8px;background:var(--brand-soft);
+  display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--brand-deep);
+  border:1px solid var(--line)}
+.cat-fila .nm{flex:1;min-width:0}
+.cat-fila .nm b{display:block;font-size:13.5px;line-height:1.25}
+.cat-fila .nm .u{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+.cat-fila .acc{display:flex;gap:6px;flex:none}
+.cat-fila .acc .soli-acc{padding:7px 9px}
+.cat-fila .acc .soli-acc[disabled]{opacity:.4;cursor:not-allowed}
+/* botón de edición dentro de una fila de estantería (Editar) no tapa el clic
+   del acordeón del contenedor (se detiene el propagation en el módulo) */
+.prod-fila .soli-acc{position:relative;z-index:3}
+/* modal de edición de producto: más aire para los chips de categoría */
+.editar-modal .ed-cats{display:flex;flex-wrap:wrap;gap:6px}
+.editar-modal .cifra-acciones{margin-top:16px}
+/* Precios: tarjetas de precio/costo reutilizan .rec-card; nada nuevo salvo
+   asegurar que la fila cifra del catálogo sea bien táctil en móvil */
+#prec-lista .rec-card .cifra-fila{padding:11px 12px}
+
+/* ============================================================
+ * WIDGET DE FORMULARIO ESTANDARIZADO — "una interfaz para cada
+ * función que rellena datos" (aprobado por el dueño 2026-09-03,
+ * enfoque B híbrido): los flujos LARGOS de relleno (alta de
+ * producto) usan una PANTALLA-PASO completa; la edición de UN campo
+ * puntual (un precio, un stock, renombrar) se conserva en modal
+ * (acción corta). Todos los formularios comparten este widget
+ * `.campo-form` para verse consistentes.
+ * ============================================================ */
+/* pantalla-formulario de un paso (se rellena en pantalla completa) */
+.form-pant{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 14px 18px;box-shadow:var(--shadow)}
+.form-pant h3{margin:0 2px 4px;font-size:15px;color:var(--brand-deep)}
+.form-pant .form-sub{font-size:12.5px;color:var(--ink-soft);margin:0 2px 8px;line-height:1.4}
+/* bloque de un campo */
+.campo-form{display:block;margin:0 0 12px}
+.campo-form .lb{display:block;font-size:12px;color:var(--ink-soft);font-weight:600;margin:0 2px 6px}
+.campo-form .lb .req{color:var(--danger)}
+.campo-form input.campo-input{width:100%;box-sizing:border-box;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:var(--font);
+  background:var(--surface);color:var(--ink);outline:none}
+.campo-form input.campo-input:focus{border-color:var(--brand)}
+.campo-form .ayuda{font-size:11px;color:var(--ink-soft);margin:4px 2px 0}
+.campo-form .campo-err{font-size:12px;color:var(--danger);margin:4px 2px 0;display:none}
+.campo-form .campo-err.visible{display:block}
+/* chips/campos dentro del campo siempre respetan el aire del widget */
+.campo-form .mini-chip{font-size:12.5px;padding:8px 13px}
+.campo-form .alta-unidad{margin-top:0}
+/* acción fija de guardado del formulario (pegada abajo, ancha) */
+.form-acc{border:0;border-radius:var(--radius);width:100%;padding:15px;background:var(--brand);
+  color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.form-acc:active{background:var(--brand-deep)}
+.form-acc.sec{background:var(--surface-soft);color:var(--brand-deep);box-shadow:none;margin-top:6px}
+/* variante fullscreen para un formulario "pantalla" (alta de producto). Su
+   tarjeta sube centrada y deja el array de campos con aire para el teclado */
+.merma-modal.form-screen{align-items:flex-end}
+.merma-modal.form-screen .form-pant{width:100%;max-width:460px;max-height:92vh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;padding-bottom:20px}
+.form-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.form-hd b{font-size:16px;color:var(--brand-deep)}
+.form-pant .cifra-fila{margin-top:0}
+.form-pant .cifra-fila-etq{flex:1;text-align:left}
+.form-pant .cifra-fila .cifra-fila-val{flex:none;min-width:88px}
+.form-pant .form-acc{margin-top:2px}
+
+/* ============================================================
+ * REPOSICIÓN REDISEÑADA (DEC-030, 2026-09-04)
+ * Un flujo de llegada por TANDA DE PROVEEDOR: tarjeta por proveedor
+ * (o lote de Carga), fila por ítem con marcado + cantidad digitable.
+ * ============================================================ */
+.repo-tarjeta{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.repo-tarjeta .hd{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;background:var(--brand-soft)}
+.repo-tarjeta .hd b{font-size:13.5px;color:var(--brand-deep)}
+.repo-tarjeta .hd span{font-size:11px;color:var(--ink-soft)}
+.repo-tarjeta .it,.repo-it{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line)}
+.chk-incl{flex:none;display:grid;place-items:center;position:relative;cursor:pointer}
+.chk-incl input{position:absolute;opacity:0;pointer-events:none}
+.chk-incl .box{width:26px;height:26px;border:2px solid var(--line);border-radius:8px;background:var(--surface);position:relative;display:grid;place-items:center;transition:background .12s,border-color .12s}
+.chk-incl input:checked + .box{background:var(--brand);border-color:var(--brand)}
+.chk-incl input:checked + .box::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.repo-it .nm{flex:1;min-width:0}
+.repo-it .nm b{display:block;font-size:13px;line-height:1.3}
+.repo-it .nm .sub{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+.repo-it .qty{flex:none;text-align:right;min-width:64px}
+.repo-it .qty b{display:block;font-size:14px;font-weight:800;color:var(--brand-deep)}
+.repo-it .qty.off{opacity:.45}
+.repo-it .qty .stepp{width:28px;height:28px;border:0;border-radius:8px;background:var(--brand-soft);color:var(--brand-deep);font-size:14px;cursor:pointer;font-family:var(--font);margin-top:3px;line-height:1}
+.repo-tarjeta .foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.repo-tarjeta .foot .btn{flex:1;padding:11px 8px;font-size:12.5px}
+/* ---- filtro por categoría/búsqueda DENTRO de una tanda ---- */
+.repo-filtro{padding:8px 12px 2px;border-top:1px solid var(--line);background:var(--surface-soft)}
+.repo-filtro .slim-chips{margin-bottom:2px}
+.repo-filtro .cat-chip.slim{padding:4px 11px;font-size:11.5px;border-radius:16px}
+.repo-filtro .slim-busc{margin:4px 0 2px}
+.repo-filtro .busc input{padding:7px 11px;font-size:12.5px;border-radius:9px}
+/* cuerpo de la tanda (contenedor del listado filtrable) */
+.repo-cuerpo{border-top:1px solid var(--line)}
+.repo-cuerpo > .repo-it:last-child{border-bottom:0}
+/* nota cuando hay ítems ocultos por el filtro */
+.repo-ocultos{padding:6px 12px;font-size:11px;color:var(--ink-soft);background:var(--surface-soft);border-top:1px dashed var(--line)}
+.repo-ok{padding:14px;text-align:center;color:var(--brand-deep);background:var(--brand-soft);border:1px solid var(--line);border-radius:12px;font-weight:700;margin-bottom:12px}
+
+/* ============================================================
+ * PANTALLA DE LOGIN (login por tenant obligatorio, DEC-032)
+ * Capa inicial sobre #app. Sin emojis — icono SVG (DEC-006).
+ * ============================================================ */
+.login{
+  min-height:100%;display:flex;flex-direction:column;justify-content:center;
+  max-width:340px;margin:0 auto;padding:18px 4px;
+}
+.login-marca{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px}
+.login-marca .logobox{
+  width:58px;height:58px;border-radius:18px;background:var(--brand);
+  display:grid;place-items:center;box-shadow:var(--shadow)
+}
+.login-marca .logobox svg{width:32px;height:32px;color:#fff}
+.login-marca h1{font-size:20px;color:var(--ink);font-weight:800;letter-spacing:-.2px}
+.login-marca p{font-size:12.5px;color:var(--ink-soft);margin-top:-2px}
+.login-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 16px}
+.login-campo{margin-bottom:12px}
+.login-campo label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:5px;text-transform:none}
+.login-campo input{
+  width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);
+  border-radius:9px;font-size:14px;color:var(--ink);background:var(--surface);
+  font-family:var(--font)
+}
+.login-campo input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.login-servidor{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.login-servidor summary{font-size:11.5px;color:var(--brand-deep);font-weight:700;cursor:pointer}
+.login-servidor .det{font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+.login-error{
+  margin-top:11px;padding:9px 11px;border-radius:9px;background:var(--danger-soft);
+  color:var(--danger);font-size:12.5px;font-weight:600;display:none
+}
+.login-error.on{display:block}
+.login-btn{width:100%;margin-top:4px}
+.login-sep{display:flex;align-items:center;gap:8px;margin:10px 0 8px;color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.login-sep::before,.login-sep::after{content:'';flex:1;height:1px;background:var(--line)}
+.login-demo{width:100%;background:transparent;border:1px solid var(--line);color:var(--brand-deep);font-weight:700;font-size:12.5px}
+.login-demo:active{background:var(--brand-soft)}
+.login-aux{text-align:center;margin-top:13px;font-size:11.5px;color:var(--ink-soft);line-height:1.6}
+.login-aux button{background:none;border:0;color:var(--brand-deep);font-weight:700;font-size:11.5px;
+  cursor:pointer;font-family:var(--font);padding:0}
+.login-nota{text-align:center;margin-top:14px;font-size:10.5px;color:var(--ink-soft)}
+/* B5.2 — la promesa de entrada: qué gana el almacenero por probar.
+   Va destacada porque es el motivo para cargar datos durante el mes gratis. */
+.login-beneficio{text-align:center;margin-top:14px;padding:11px 13px;
+  background:var(--brand-soft);border-radius:11px;font-size:12px;line-height:1.6;
+  color:var(--ink)}
+.login-beneficio strong{color:var(--brand-deep);font-size:12.5px}
+.login-aviso{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;padding:9px 11px;
+  background:var(--warn-soft);border-radius:9px;font-size:12px;color:#8a6a1f}
+
+/* ===== Indicador global de sync (indicador_sync.js — chip topbar + toast) ===== */
+.sync-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  border-radius:11px;flex:none;color:#fff;font-weight:800;font-size:10.5px;line-height:1;
+  box-shadow:none;transition:transform .08s ease}
+/* estado PENDIENTES: píldora con contador, visible y tocable */
+.sync-chip.pend{min-width:22px;height:22px;padding:0 6px;cursor:pointer;box-shadow:var(--shadow)}
+/* estado OK: un punto de color circular mínimo, sin píldora completa */
+.sync-chip.ok{width:12px;height:12px;border-radius:50%;padding:0;box-shadow:none;border:0}
+.sync-chip.ok .sync-chip-punto{position:absolute;opacity:0;width:0;height:0}
+.sync-chip.ok:not(.sn-red){border:1px solid var(--brand)}
+.sync-chip.sn-red{border:1px solid var(--warn)}
+.sync-chip .sync-chip-punto{width:6px;height:6px;border-radius:50%;display:inline-block}
+.sync-toast{position:fixed;left:12px;right:12px;top:60px;z-index:80;
+  max-width:456px;margin:0 auto;
+  background:var(--ink);color:#fff;border-radius:12px;padding:11px 14px;
+  font-size:13px;font-weight:600;box-shadow:var(--shadow);
+  opacity:1;animation:syncToastIn .2s ease}
+.sync-toast.good{background:var(--brand-deep)}
+.sync-toast.med{background:#8a6a1f;color:#fff}
+@keyframes syncToastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---- Confirmador de la app (core/confirm.js) .cf-* : sustituye window.confirm ---- */
+.cf-msg{margin:2px 2px 10px;font-size:14px;color:var(--ink);line-height:1.45}
+.cf-msg b{color:var(--brand-deep)}
+.cf-detalle{margin-bottom:12px;padding:10px 12px;background:var(--surface-soft);
+  border:1px solid var(--line);border-radius:10px;font-size:12.5px;color:var(--ink-soft);
+  line-height:1.6;max-height:120px;overflow-y:auto}
+.cf-acciones{display:flex;gap:8px;margin-top:4px}
+.cf-acciones .btn{flex:1;padding:13px}
+
+
+/* ============================================================
+   MÓDULO CAJA — paso de PAGO y VUELTO (DEC-044/048/049, 2026-09-13)
+   Se monta sobre el overlay .merma-modal-caja existente (core/confirm.js),
+   por lo que NO introduce un sistema de modales nuevo: solo el contenido
+   del cobro. El VUELTO se muestra grande y con el desglose de billetes,
+   para que el cajero sepa qué devolver de un vistazo en el mesón.
+   ============================================================ */
+.pago-card{padding:16px}
+.pago-total{display:flex;justify-content:space-between;align-items:baseline;
+  padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.pago-total span{font-size:13px;color:var(--ink-soft);font-weight:600}
+.pago-total b{font-size:26px;color:var(--ink);letter-spacing:-.5px}
+
+/* selector de medio de pago: pastillas iguales.
+ * DEC-FS-06 (2026-12-04): eran 3 (efectivo/transferencia/tarjeta) y se agregó
+ * Fiado → pasa a 4 columnas. Con 3 fijas, el 4º botón caía a una fila suelta
+ * y desalineaba el resto. `auto-fit` deja que en pantallas angostas se
+ * acomode solo sin tocar la media query. */
+.pago-medios{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));
+  gap:6px;margin-bottom:12px}
+.pago-medio{padding:10px 4px;border:1px solid var(--line);background:var(--surface);
+  border-radius:10px;font:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);
+  cursor:pointer;transition:background .12s,border-color .12s}
+.pago-medio.on{background:var(--brand-soft);border-color:var(--brand);
+  color:var(--brand-deep);box-shadow:var(--shadow)}
+
+/* montos rápidos (el justo + los billetes que cubren) */
+.pago-sugeridos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pago-sug{padding:9px 12px;border:1px solid var(--line);background:var(--surface);
+  border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);
+  cursor:pointer;transition:background .12s,border-color .12s}
+.pago-sug.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ==========================================================================
+   DEC-FS-06 (2026-12-04) — BLOQUE DE FIADO EN EL COBRO
+   Al elegir «Fiado» hay que decir DOS cosas antes de confirmar: a quién se le
+   fía y cuánto paga ahora. El resumen de deuda va SIEMPRE visible porque es
+   el número que el Dueño va a anotar en su cuaderno si algo falla.
+   ========================================================================== */
+.pago-fiado{border:1px solid var(--line);border-radius:10px;padding:12px;
+  margin-bottom:12px;background:var(--surface-2,var(--surface))}
+.pago-fiado-hd{font-size:12px;font-weight:700;color:var(--ink-soft);
+  text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.pago-fiado-resumen{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.pago-fiado-resumen .pf-l{display:flex;justify-content:space-between;
+  align-items:baseline;font-size:13px;padding:2px 0}
+.pago-fiado-resumen .pf-l b{font-weight:700;font-size:15px}
+/* Deuda: NO se pinta en verde. El verde en esta app significa «entró plata»;
+   una deuda es plata que todavía NO está, y pintarla verde la haría parecer
+   ganancia. Queda en color de tinta con el monto en negrita. */
+
+/* ==========================================================================
+   DEC-FS-14 (2026-12-04) — PANTALLA DE FIADOS (quién te debe)
+   Cada cliente es una fila que se abre para cobrar. El color distingue las
+   dos cosas que NO son lo mismo: la deuda (tinta) y la plata cobrada (verde).
+   ========================================================================== */
+.fia-cli{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;
+  background:var(--surface);overflow:hidden}
+.fia-cli.on{border-color:var(--brand);box-shadow:var(--shadow)}
+.fia-hd{display:flex;justify-content:space-between;align-items:baseline;
+  width:100%;padding:12px 14px 6px;border:0;background:none;font:inherit;
+  cursor:pointer;text-align:left;gap:10px}
+.fia-nom{font-weight:700;font-size:14px;color:var(--ink)}
+.fia-mon{font-weight:800;font-size:15px;color:var(--ink);white-space:nowrap}
+.fia-sub{padding:0 14px 12px;font-size:12px;color:var(--ink-soft)}
+.fia-detalle{border-top:1px dashed var(--line);padding:8px 14px 12px;background:var(--surface-2,transparent)}
+.fia-fila{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;gap:10px}
+.fia-fila + .fia-fila{border-top:1px solid var(--line)}
+.fia-fila-info{display:flex;flex-direction:column;gap:2px}
+.fia-fila-info b{font-size:14px;color:var(--ink)}
+.fia-fila-info span{font-size:11px;color:var(--ink-soft)}
+.fia-fila .btn{padding:7px 14px;font-size:13px}
+
+/* ==========================================================================
+   DEC-C7-04 (2026-09-28) — DETALLE DE LA TANDA EN EL COBRO
+   El Dueño pidió «que salga el producto». Al cobrar, el detalle de lo que se
+   lleva queda ARRIBA del total: es lo que se revisa con el cliente delante
+   («¿qué llevaba?»). SOLO LECTURA: se edita en la canasta, no acá, para que no
+   existan dos lugares que modifiquen la misma venta.
+   Si hay muchos productos, la lista scrollea sola y el TOTAL y el VUELTO quedan
+   siempre visibles: lo que no puede quedar fuera de pantalla es el vuelto.
+   ========================================================================== */
+.pago-detalle{
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);
+  padding:10px 12px;margin-bottom:12px;max-height:34vh;overflow-y:auto;
+}
+.pago-det-hd{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:7px;
+}
+.pago-it{
+  display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;
+  padding:5px 0;border-top:1px solid var(--line);
+}
+.pago-it:first-of-type{border-top:0}
+.pago-it-nom{
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pago-it-cant{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+.pago-it-mon{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;min-width:62px;text-align:right}
+
+.pago-recibido{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pago-recibido label{font-size:13px;font-weight:600;color:var(--ink-soft);min-width:70px}
+.pago-input{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  font:inherit;font-size:19px;font-weight:700;color:var(--ink);text-align:right;
+  background:var(--surface);min-width:0}
+.pago-input:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:var(--brand)}
+
+/* VUELTO: el número más grande de la pantalla (es lo que hay que devolver) */
+.pago-vuelto{background:var(--brand-soft);border:1px solid var(--brand);border-radius:12px;
+  padding:12px 14px;margin-bottom:12px;text-align:center}
+.pago-vuelto .pv-lbl{font-size:12px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--brand-deep)}
+.pago-vuelto .pv-monto{font-size:32px;font-weight:800;color:var(--ink);
+  letter-spacing:-1px;line-height:1.15}
+.pago-vuelto.exacto{background:var(--surface-soft);border-color:var(--line)}
+.pago-vuelto.exacto .pv-lbl{color:var(--ink-soft)}
+.pago-vuelto.falta{background:var(--danger-soft);border-color:var(--danger)}
+.pago-vuelto.falta .pv-lbl{color:var(--danger)}
+.pago-vuelto.falta .pv-monto{color:var(--danger)}
+
+/* desglose de billetes/monedas a devolver */
+.pv-billetes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.pv-billete{display:flex;align-items:center;gap:4px;background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;color:var(--ink)}
+.pv-billete b{color:var(--brand-deep)}
+.pv-billete span{font-weight:600}
+
+.pago-acciones{display:flex;gap:8px}
+.pago-acciones .btn{flex:1;padding:13px}
+.pago-acciones .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ============================================================
+ * CAJA Fase 2 — HISTORIAL DE VENTAS (DEC-C2-01..06)
+ * Clases propias del módulo mod_ventas_hist. Reutiliza .merma,
+ * .total-loss, .subtab y .merma-modal ya existentes.
+ * ============================================================ */
+.hist-buscar{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface-soft);font-size:14px;font-family:var(--font);
+  color:var(--ink);outline:none}
+.hist-buscar:focus{border-color:var(--brand);background:var(--surface)}
+.hist-buscar::placeholder{color:var(--ink-soft)}
+
+/* fila de una tanda (la boleta) — toca para ver el detalle */
+.hist-fila{cursor:pointer}
+.hist-fila:active{background:var(--surface-soft)}
+
+/* detalle */
+.hist-items{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.hist-item{display:flex;align-items:baseline;gap:10px;padding:9px 12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:10px;font-size:13px}
+.hist-item .cant{font-weight:800;color:var(--brand-deep);min-width:32px;flex:none}
+.hist-item .nom{flex:1;color:var(--ink)}
+.hist-item .mon{font-weight:700;white-space:nowrap}
+.hist-item.total{border-color:var(--brand);background:var(--brand-soft)}
+.hist-item.total .nom{font-weight:800;color:var(--brand-deep)}
+.hist-item.total .mon{font-size:15px;color:var(--brand-deep)}
+.hist-aviso{font-size:12px;font-weight:700;color:var(--danger);background:var(--danger-soft);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:6px 0 10px}
+
+/* ============================================================
+ * CAJA Fase 3 — CONTABLE "¿cuánto gané?" (DEC-C3-01, DEC-047)
+ * Clases propias del módulo mod_contable. Reutiliza .card, .sec,
+ * .vacio, .merma, .subtab y .pill ya existentes.
+ * ============================================================ */
+.cont-res{display:flex;justify-content:space-between;align-items:center;padding:14px;
+  border-radius:12px;background:var(--brand-soft);border:1px solid var(--line);margin-bottom:12px}
+.cont-res b{font-size:14px}
+.cont-res .val{font-size:22px;color:var(--brand-deep);font-weight:800}
+.cont-res .val.neg,.cont-linea b.neg{color:var(--danger)}
+/* DEC-FS-14 (2026-12-04): «Te pagaron este período» SÍ es plata que entró, así
+   que va en verde (--brand-deep). La deuda de la línea de arriba queda en tinta
+   normal a propósito: si las dos fueran verdes, el Dueño leería la deuda como
+   ganancia. El color es la única señal que distingue «tengo» de «me deben». */
+.cont-linea b.pos{color:var(--brand-deep)}
+.cont-linea{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;
+  border-bottom:1px dashed var(--line);font-size:13px}
+.cont-linea:last-child{border-bottom:0}
+.cont-linea b{font-weight:700;white-space:nowrap}
+.cont-linea.total{border-top:1px solid var(--line);border-bottom:0;margin-top:4px;padding-top:9px}
+.cont-linea.total b{font-size:15px;color:var(--brand-deep)}
+.cont-aviso{background:var(--warn-soft);border:1px solid var(--line);border-radius:12px;
+  padding:11px 13px;margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
+.cont-aviso b{font-size:12.5px;color:var(--ink)}
+.cont-aviso span{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
+
+/* CAJA-1 fix (DEC-C3-03/04): referencia del monto escrito en CLP, al lado del
+   input. El input muestra dígitos limpios; acá se ve el valor formateado. */
+.pago-ref{font-size:13px;font-weight:700;color:var(--brand-deep);min-width:64px;text-align:right;flex:none}
+
+/* ==========================================================================
+   ESCÁNER DE CÓDIGO DE BARRAS (DEC-C4-05, 2026-09-23)
+   El botón queda DENTRO de la barra de búsqueda, pegado al campo: el gesto del
+   Dueño es el mismo (buscar) y el atajo está al lado, sin ocupar pantalla.
+   ========================================================================== */
+.busc{display:flex;gap:8px;align-items:stretch}
+.busc input{flex:1 1 auto;min-width:0}
+.busc-scan{
+  flex:none;width:44px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  color:var(--brand-deep);cursor:pointer;padding:0;
+}
+.busc-scan:active{background:var(--surface-soft)}
+.busc-scan svg{display:block}
+/* En pantallas muy angostas (teléfono de gama baja) el botón no debe encoger
+   el campo de texto: 44px es el mínimo táctil recomendado. */
+@media (max-width:340px){.busc-scan{width:40px}}
+
+/* --- pantalla del escáner --- */
+.scan-modal{align-items:flex-start}
+.scan-pant{
+  position:relative;   /* ancla la miniatura del video cuando hay tarjeta */
+  width:100%;max-width:440px;margin:0 auto;background:var(--surface);
+  border-radius:16px;padding:14px;box-sizing:border-box;
+}
+.scan-video-caja{
+  position:relative;width:100%;aspect-ratio:4/3;background:#000;
+  border-radius:12px;overflow:hidden;margin:8px 0 10px;
+}
+.scan-video-caja video{width:100%;height:100%;object-fit:cover;display:block}
+/* Guía visual: una banda horizontal donde el Dueño debe "meter" el código.
+   Es ABSTRACTA (una línea), no dibuja un objeto: el código real es el del
+   envase, y la guía solo indica dónde apuntar. */
+.scan-guia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.scan-guia span{
+  display:block;width:78%;height:2px;background:rgba(255,255,255,.85);
+  box-shadow:0 0 0 1px rgba(0,0,0,.25);border-radius:2px;
+}
+.scan-msg{
+  font-size:12.5px;line-height:1.45;color:var(--ink-soft);
+  min-height:34px;margin-bottom:8px;
+}
+.scan-modal .campo-form{margin-top:4px}
+
+/* ==========================================================================
+   DEC-C7-01 (2026-09-28) — PANEL DE RECUPERACIÓN DE CÁMARA
+   Cuando el permiso se deniega, el navegador YA NO VUELVE A PREGUNTAR y el
+   Dueño queda fuera sin saber a dónde ir ("lo toma como amenaza"). Esta tarjeta
+   es la salida: un reintento REAL + los pasos exactos de SU navegador.
+   Va DESTACADA (fondo cálido, no de error) porque no es una falla del sistema:
+   es un trámite de una vez que hay que explicar bien.
+   ========================================================================== */
+.scan-ayuda{
+  background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;
+  padding:12px;margin:2px 0 10px;
+}
+.scan-ayuda-tit{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:4px}
+.scan-ayuda-det{font-size:12.5px;line-height:1.5;color:var(--ink-soft)}
+.scan-ayuda-pasos{margin:8px 0 0;padding-left:20px}
+.scan-ayuda-pasos li{
+  font-size:12.5px;line-height:1.5;color:var(--ink);margin-bottom:5px;
+}
+.scan-ayuda-pasos li:last-child{margin-bottom:0}
+.scan-ayuda-re{
+  width:100%;margin-top:10px;min-height:48px;
+  background:var(--brand);border:1px solid var(--brand-deep);color:var(--ink);
+  font-weight:800;
+}
+
+/* ==========================================================================
+   DEC-C7-02/03 (2026-09-28) — CONFIRMACIÓN DE TANDA EN EL ESCÁNER
+   El Dueño pidió: «debería salir el producto y aceptar tanda, agregar más y el
+   vuelto a entregar». Acá vive la CONFIRMACIÓN inmediata: qué entró a la tanda,
+   cuántos van y cuánto suma. El <video> se ENCOGE cuando hay algo confirmado
+   para que la tarjeta y el pie entren en pantalla sin scrollear.
+   ========================================================================== */
+.scan-tarjeta{
+  background:var(--brand-soft);border:1px solid var(--brand);border-radius:12px;
+  padding:10px 12px;margin:2px 0 10px;
+}
+.scan-ok-lb{
+  font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--brand-deep);
+}
+.scan-ok-nom{font-size:15px;font-weight:800;color:var(--ink);margin:2px 0 3px;word-break:break-word}
+.scan-ok-meta{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:13px}
+.scan-ok-qty{
+  background:var(--brand-deep);color:#fff;border-radius:999px;
+  padding:1px 9px;font-size:13px;font-weight:800;
+}
+.scan-ok-precio{font-weight:700;color:var(--ink)}
+.scan-ok-sub{font-size:12px;color:var(--ink-soft)}
+/* [DEC-C9-03] Código leído que NO está en el catálogo: aviso, no error.
+   Usa el tinte de advertencia (no el de peligro): no se rompió nada, solo
+   no se puede pedir algo que no existe todavía. La salida está en «Carga». */
+.scan-ok.scan-no{
+  background:var(--warn-soft);border-color:var(--warn);
+  padding:10px 12px;border-radius:12px;
+}
+.scan-ok.scan-no .scan-ok-lb{color:var(--warn)}
+.scan-ok.scan-no .scan-ok-nom{font-size:13px;font-weight:700}
+/* [DEC-C9-01] Botón «Escanear producto» en Solicitar. Mismo peso táctil que
+   el resto (>52px) y junto a los chips de categoría, que es donde el vendedor
+   ya está mirando para elegir. */
+.soli-scan{margin:8px 0 2px}
+.btn.scan-soli{
+  width:100%;min-height:52px;display:flex;align-items:center;
+  justify-content:center;gap:8px;
+  background:var(--brand-soft);border:1px solid var(--brand);
+  border-radius:12px;font-weight:800;color:var(--ink);
+}
+.btn.scan-soli:active{filter:brightness(.97)}
+.btn.scan-soli .ico{font-size:17px;line-height:1;color:var(--brand-deep)}
+/* [DEC-C9-02] Stepper inline de la tanda de pedido: ajusta la cantidad en la
+   MISMA fila, sin abrir el teclado. Botones grandes (44px) porque el gesto real
+   es con el dedo, de pie, con el camión esperando. */
+.canasta-it .ci-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canasta-it .ci-un{color:var(--ink-soft);font-weight:400}
+.stepper{display:flex;align-items:center;gap:2px;flex:none}
+.stepper .step-b{
+  width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:var(--brand-soft);border:1px solid var(--brand);border-radius:10px;
+  font-size:20px;font-weight:800;color:var(--brand-deep);line-height:1;
+}
+.stepper .step-b:active{filter:brightness(.94)}
+.stepper .step-n{
+  min-width:38px;text-align:center;font-size:16px;font-weight:800;color:var(--ink);
+}
+.scan-acc-inline{
+  margin-top:8px;min-height:44px;width:100%;
+  background:var(--surface);border:1px solid var(--brand-deep);border-radius:10px;
+  color:var(--brand-deep);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.scan-acc-inline:active{filter:brightness(.96)}
+
+/* Con la tarjeta visible, el video pasa a MINIATURA de esquina: se sigue viendo
+   qué apunta la cámara para el próximo producto, pero el mando lo tiene la
+   confirmación. Así la tarjeta + el pie entran en pantalla sin scrollear, que es
+   lo que el Dueño necesita para apuntar y cobrar de un vistazo. */
+.scan-tarjeta:not([hidden]) ~ .scan-video-caja{
+  position:absolute;top:54px;right:14px;width:104px;aspect-ratio:4/3;
+  margin:0;z-index:3;border:2px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 14px rgba(0,0,0,.28);
+}
+.scan-tarjeta:not([hidden]) ~ .scan-video-caja .scan-guia{display:none}
+
+/* ---- Pie de tanda: lo que llevo + el cobro, SIN salir del escáner ---- */
+.scan-pie{
+  margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);
+}
+.scan-pie-tanda{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin-bottom:8px;
+}
+.scan-pie-it{font-size:13px;color:var(--ink-soft)}
+.scan-pie-it b{color:var(--ink);font-size:15px}
+.scan-pie-tot{font-size:19px;font-weight:800;color:var(--ink)}
+.scan-pie-cobrar{width:100%;min-height:52px}
+.scan-pant-venta .scan-video-caja{aspect-ratio:16/10}
+
+/* DEC-C6-01 (2026-09-24): botón "Escanear" DENTRO de los formularios.
+   Cierra el hueco real: el campo de código existía sin forma de llenarlo con la
+   cámara, y teclear una URL de QR (34 caracteres) en un teléfono es inviable. */
+.esc-campo-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:6px;padding:10px 14px;min-height:44px;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--surface-soft);color:var(--ink);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.esc-campo-btn:active{filter:brightness(.96)}
+.esc-campo-btn svg{flex:0 0 auto}
+
+/* ==========================================================================
+   COMPROBANTE / BOLETA (DEC-C4-01, 2026-09-23)
+   Cabecera del documento: negocio + folio. El folio va DESTACADO porque es lo
+   primero que pide un cliente con un reclamo ("tengo la boleta 42").
+   ========================================================================== */
+.comp-cab{margin:2px 0 8px}
+.comp-neg{font-size:14px;font-weight:800;color:var(--ink)}
+.comp-sub{font-size:11.5px;color:var(--ink-soft);line-height:1.35}
+.comp-folio{
+  margin-top:6px;display:inline-block;padding:4px 10px;border-radius:8px;
+  background:var(--surface-soft);border:1px solid var(--line);
+  font-size:12.5px;font-weight:800;color:var(--brand-deep);
+}
+/* Venta anterior a los comprobantes: se marca, NO se le inventa folio. */
+.comp-folio.sin-folio{
+  font-weight:600;color:var(--warn);border-color:var(--warn);
+  background:transparent;
+}
+.comp-legal{
+  font-size:10.5px;line-height:1.4;color:var(--ink-soft);
+  margin:10px 0 8px;padding:7px 9px;border-left:3px solid var(--line);
+  background:var(--surface-soft);border-radius:0 8px 8px 0;
+}
+
+/* --- registro de queja (ligado a la boleta) --- */
+.queja-caja{
+  margin-top:10px;padding:11px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface-soft);
+}
+.queja-caja .lb{font-size:12.5px;margin-bottom:4px;color:var(--ink)}
+.queja-caja .campo-form{margin:6px 0}
+
+/* ============================================================
+   BOTÓN DE PERMISO DE CÁMARA (DEC-C7-01)
+   El aviso de permisos no aparece en varios celulares, así que el
+   control queda A LA VISTA y muestra el estado REAL del permiso.
+   Tokens del canon: --brand / --brand-deep / --warn / --danger.
+   ============================================================ */
+.btn-permiso-cam{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--font);
+  font-size:13.5px;font-weight:700;color:var(--brand-deep);
+  background:var(--surface);border:1px solid var(--brand);border-radius:10px;
+  padding:10px 14px;min-height:44px;cursor:pointer;
+  transition:box-shadow .16s ease,background .16s ease;
+}
+.btn-permiso-cam:hover{box-shadow:0 0 0 3px var(--brand-soft)}
+.btn-permiso-cam:active{filter:brightness(.96)}
+.btn-permiso-cam .bpc-ic{display:grid;place-items:center;flex:none}
+.btn-permiso-cam svg{width:17px;height:17px}
+/* Concedido: se apaga a un estado "ya está" (no invita a tocar de nuevo) */
+.btn-permiso-cam.ok{color:var(--brand-deep);background:var(--brand-soft);border-color:var(--brand-soft)}
+/* Denegado: ámbar de ADVERTENCIA, no rojo de error (no es una falla del sitio) */
+.btn-permiso-cam[data-estado="denied"]{color:#8d6e00;background:var(--warn-soft);border-color:var(--warn)}
+.btn-permiso-cam[data-estado="inseguro"]{color:#8d6e00;background:var(--warn-soft);border-color:var(--warn)}
+.btn-permiso-cam:disabled{opacity:.6;cursor:default}
+.btn-permiso-cam.cargando{opacity:.75}
+.btn-permiso-cam.compacto{padding:7px 11px;min-height:36px;font-size:12px;border-radius:9px}
+.btn-permiso-cam.compacto svg{width:14px;height:14px}
+
+/* Panel de pasos: se inserta justo debajo del botón */
+.panel-permiso{
+  margin-top:10px;padding:13px 14px;border:1px solid var(--warn);
+  background:var(--warn-soft);border-radius:12px;
+}
+.panel-permiso .pp-tit{font-size:13.5px;font-weight:700;color:#7a5c00;margin-bottom:5px}
+.panel-permiso .pp-det{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:9px}
+.panel-permiso .pp-pasos{
+  list-style:decimal;margin:0 0 10px 18px;padding:0;
+  font-size:12.5px;color:var(--ink);line-height:1.6;
+}
+.panel-permiso .pp-pasos li{margin-bottom:3px}
+.panel-permiso .pp-nota{
+  font-size:11.5px;color:var(--ink-soft);padding-top:9px;
+  border-top:1px solid rgba(0,0,0,.08);line-height:1.5;
+}
+.panel-permiso .pp-cerrar{
+  margin-top:10px;font-family:var(--font);font-size:12.5px;font-weight:700;
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);
+  border-radius:9px;padding:8px 14px;min-height:38px;cursor:pointer;
+}
+.panel-permiso .pp-cerrar:hover{background:#fff}
+
+/* ============================================================
+   CARDS DE NAVEGACIÓN (REDISEÑO v1 — 2026-12-04)
+   Reemplaza las pills de sub-vista cuando una sección tiene 3+
+   módulos. Con 1-2 módulos se siguen usando las pills (.subtab),
+   porque una card por cada uno sería desproporcionado.
+
+   NO modifica .subtab: es aditivo. Si se revierte el rediseño y se
+   vuelve a las 5 secciones, las pills siguen funcionando igual.
+
+   Target: gama baja (DEC-002). Altura mínima de toque = --tap (52px).
+   ============================================================ */
+.cardnav{display:flex;flex-direction:column;gap:8px;margin:0 0 4px}
+
+.cn{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:11px;padding:12px 13px;
+  cursor:pointer;width:100%;text-align:left;font-family:var(--font);
+  min-height:var(--tap);
+  transition:border-color .12s,background .12s,transform .1s;
+}
+.cn:hover{border-color:var(--brand)}
+
+/* ==========================================================================
+   DEC-FS-24 (2026-12-04) — FLUJO AL TOCAR UNA CARD
+   El Dueño reportó: «cuando apretás las cards debería mandarte a otra sección
+   o deslizar automáticamente hacia abajo para verla bien». El módulo se
+   montaba DEBAJO de la lista y quedaba fuera de la vista en el celular: se
+   sentía como si el toque no hiciera nada.
+   Se resuelve con: (1) la card tocada queda marcada, (2) el scroll baja solo
+   al contenido, (3) hay un botón visible para volver a la lista.
+   ========================================================================== */
+
+/* la card del módulo ABIERTO: se distingue para saber dónde estás parado */
+.cn.on{border-color:var(--brand);background:var(--brand-soft);
+  box-shadow:0 0 0 1px var(--brand) inset}
+.cn.on .tx b{color:var(--brand-deep)}
+.cn.on .go{transform:rotate(90deg)}   /* el chevron apunta hacia abajo */
+
+/* botón para volver a la lista de cards cuando ya bajaste al contenido.
+   Se hace GRANDE a propósito (2026-12-04, pedido del Dueño): antes medía 36px
+   de alto y 13px de letra, y en el celular era fácil errarle al toque. Ahora
+   usa --tap (52px) como mínimo, que es la misma altura de toque que las cards
+   y los botones del proyecto (DEC-002, gama baja: el dedo no es fino). */
+.volver-cards{display:flex;align-items:center;gap:9px;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:0 14px;margin:0 0 12px;
+  width:100%;min-height:var(--tap);
+  font:inherit;font-size:15px;font-weight:700;color:var(--brand-deep);
+  cursor:pointer;text-align:left;
+  transition:background .12s,border-color .12s,transform .1s}
+.volver-cards .vc-ic{display:flex;align-items:center;flex:none}
+.volver-cards .vc-ic svg{width:22px;height:22px}
+.volver-cards:hover{border-color:var(--brand);background:var(--brand-soft)}
+.volver-cards:active{transform:scale(.99)}
+.cn:active{background:var(--surface-soft);border-color:var(--brand);transform:scale(.99)}
+
+.cn .ic{
+  width:36px;height:36px;border-radius:11px;flex:none;
+  background:var(--brand-soft);color:var(--brand-deep);
+  display:flex;align-items:center;justify-content:center;
+}
+.cn .ic svg{width:19px;height:19px}
+
+.cn .tx{flex:1;min-width:0}
+.cn .tx b{
+  display:block;font-size:14.5px;font-weight:650;letter-spacing:-.1px;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.cn .tx span{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px;line-height:1.3}
+
+.cn .go{flex:none;color:var(--ink-soft);display:flex;align-items:center}
+.cn .go svg{width:16px;height:16px}
+
+/* variante: módulos que manejan dinero */
+.cn.dinero .ic{background:#e6f2e2;color:#43823f}
+/* variante: módulos de configuración (no operativos) */
+.cn.config .ic{background:#eceff0;color:var(--ink-soft)}
+
+/* badge dentro de la card (NUEVO / PENDIENTE / HOY) */
+.cn .badge{
+  font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:5px;
+  letter-spacing:.4px;text-transform:uppercase;
+}
+.cn .badge.nuevo{background:var(--warn-soft);color:#8a5a15}
+.cn .badge.pronto{background:#eceff0;color:var(--ink-soft)}
+.cn .badge.hoy{background:var(--brand-soft);color:var(--brand-deep)}
+
+/* card apagada: función aprobada pero TODAVÍA NO CONSTRUIDA.
+   Se ve, pero no se confunde con lo que ya funciona. */
+.cn.pendiente{background:#fafbf9;border-style:dashed}
+.cn.pendiente .ic{background:#eceff0;color:#8a9a8d}
+.cn.pendiente:active{transform:none;background:#fafbf9}
+
+/* ============================================================
+   ESTÉTICA DE CARDS — piezas que faltaban (REDISEÑO v1, opción A)
+   2026-12-04. Se toman del prototipo aprobado por el Dueño, pero
+   ADAPTADAS a las variables del canon (DEC-006 / diseño v1):
+   NO se tocan --brand, --radius ni --shadow. Solo se agregan clases
+   nuevas, así que ninguna pantalla vieja cambia de aspecto.
+   ============================================================ */
+
+/* cabecera de sección grande (título + contador a la derecha) */
+.sechd{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
+.sechd h2{font-size:18px;font-weight:750;letter-spacing:-.4px;color:var(--ink)}
+.sechd .cnt{font-size:11px;color:var(--ink-soft);font-weight:600;margin-left:auto}
+
+/* dos números grandes (ventas del día, productos por agotarse) */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+     padding:12px;box-shadow:var(--shadow)}
+.kpi .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);font-weight:750}
+.kpi .v{font-size:23px;font-weight:780;letter-spacing:-.9px;margin-top:2px;line-height:1.1}
+.kpi .s{font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+.kpi.green .v{color:var(--brand-deep)}
+.kpi.warn .v{color:#b47a24}
+
+/* leyenda del semáforo (explica los colores sin ocupar media pantalla) */
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;margin:0 2px 10px;
+         font-size:10px;color:var(--ink-soft)}
+.leyenda i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:600}
+.leyenda .sw{width:11px;height:11px;border-radius:3px;flex:none}
+
+/* bloque de función aprobada pero TODAVÍA NO construida */
+.prox{margin-top:20px;border-top:2px dashed var(--line);padding-top:13px}
+.prox-t{font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;
+        color:var(--ink-soft);font-weight:800;margin:0 2px 3px}
+.prox-s{font-size:11px;color:var(--ink-soft);margin:0 2px 10px;line-height:1.4}
+
+/* caja de escaneo QR (pantalla de carga) */
+.qr-box{background:var(--surface-soft);border:1px dashed var(--brand);
+        border-radius:var(--radius);padding:18px 14px;text-align:center;margin-bottom:12px}
+.qr-box .ic{width:52px;height:52px;border-radius:15px;background:var(--brand-soft);
+            color:var(--brand-deep);display:flex;align-items:center;justify-content:center;
+            margin:0 auto 10px}
+.qr-box .ic svg{width:28px;height:28px}
+.qr-box b{display:block;font-size:14.5px;font-weight:720;margin-bottom:3px}
+.qr-box span{display:block;font-size:11.5px;color:var(--ink-soft);line-height:1.4}
+
+/* ============================================================
+   RESPALDO — pantalla de confirmación de restauración (2026-12-04)
+   Restaurar REEMPLAZA los datos, así que la comparación tiene que
+   leerse de un golpe: qué tengo hoy, qué trae el respaldo, y qué
+   pierdo. Si el almacenero no ve el "pierde", confirma a ciegas.
+   ============================================================ */
+.resp-ayuda{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:12px}
+
+.resp-cab,.resp-fila{display:grid;grid-template-columns:1fr 58px 68px 46px;gap:6px;align-items:center}
+.resp-cab{padding:6px 0 7px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.resp-cab span{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:800;text-align:right}
+.resp-cab span:first-child{text-align:left}
+.resp-fila{padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.resp-fila:last-of-type{border-bottom:0}
+.resp-lb{color:var(--ink)}
+.resp-hoy,.resp-nuevo{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.resp-nuevo{font-weight:700;color:var(--ink)}
+.resp-mas,.resp-menos,.resp-sin{text-align:right;font-weight:800;font-size:11px}
+.resp-mas{color:var(--brand-deep)}
+.resp-menos{color:var(--danger)}
+.resp-sin{color:var(--ink-soft);font-weight:600}
+
+/* nota destructiva: la pérdida tiene que doler un poco al leerla */
+.nota.crit{background:var(--danger-soft);border-color:#eec9c3;border-left:3px solid var(--danger);color:#8f3a30}
+.nota.ok{background:var(--brand-soft);border-color:#c9e2c7;border-left:3px solid var(--brand-deep);color:#3d6b3b}
+
+/* ============================================================
+   COSTO AL RECIBIR MERCADERÍA (2026-12-04)
+   El costo es el dato que hace existir el margen. Se pide en la misma
+   tarjeta donde se confirma la llegada, no en otra pantalla: si hay que
+   ir a buscarlo a otro lado, no se escribe nunca.
+   ============================================================ */
+.repo-costo{
+  grid-column:1 / -1;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);
+  font-size:11.5px;
+}
+.repo-costo.off{display:none}
+.repo-costo .lb{color:var(--ink-soft);font-weight:600}
+.repo-costo-val{
+  border:1px solid var(--line);background:var(--surface);border-radius:9px;
+  padding:5px 11px;font-family:var(--font);font-size:13px;font-weight:750;
+  color:var(--ink);cursor:pointer;min-height:34px;min-width:78px;
+}
+.repo-costo-val:active{background:var(--surface-soft)}
+.repo-costo-val.vacio{color:var(--ink-soft);font-weight:600;font-style:italic}
+.repo-costo .prev{color:var(--ink-soft);font-size:10.5px}
+
+/* nota de advertencia (no destructiva): falta un dato, no hay peligro */
+.nota.warn{background:var(--warn-soft);border-color:#eddcc0;border-left:3px solid var(--warn);color:#7a5214}
+
+/* ============================================================
+   CARGA RÁPIDA POR ESCANEO (2026-12-04)
+   Formulario de alta que aparece tras escanear un código.
+   ============================================================ */
+.form-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:11px}
+.form-hd b{font-size:17px;font-weight:750;letter-spacing:-.3px}
+.form-hd .cod{margin-left:auto;font-size:10.5px;color:var(--ink-soft);
+              font-variant-numeric:tabular-nums;font-weight:600}
+.fa-cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.fa-cats:empty{display:none}

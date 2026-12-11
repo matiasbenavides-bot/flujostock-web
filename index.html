@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlujoStock — Saber cuánto ganas, de verdad</title>
-<meta name="description" content="La app del almacén de barrio: vende, cobra, controla el stock y te dice cuánto ganaste de verdad, cuánto debes y cuánto es tuyo. Funciona sin señal.">
+<meta name="description" content="La app del almacén de barrio: vende, cobra, controla el stock y te dice cuánto ganaste de verdad, cuánto debes y cuánto es tuyo. Aguanta los cortes de señal.">
 <meta property="og:title" content="FlujoStock — Saber cuánto ganas, de verdad">
-<meta property="og:description" content="La app del almacén de barrio. Ganancia real, fiados, facturas por pagar y los 4 estados financieros. Funciona sin señal.">
+<meta property="og:description" content="La app del almacén de barrio. Ganancia real, fiados, facturas por pagar y los 4 estados financieros. Aguanta los cortes de señal.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#7cb97c">
 <link rel="icon" href="assets/icon-192.png">
@@ -340,6 +340,32 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
   .barra .wrap{height:58px}
 }
 
+/* navegación de la landing */
+.nav-landing{display:flex;gap:2px;margin-left:auto;margin-right:10px}
+.nav-landing a{font-size:14px;color:var(--ink-soft);text-decoration:none;padding:7px 10px;border-radius:9px;transition:background .15s,color .15s}
+.nav-landing a:hover{background:var(--surface-soft);color:var(--brand-ink)}
+@media(max-width:720px){.nav-landing{display:none}}
+
+/* galería de capturas reales de la app */
+.galeria{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:6px}
+.tel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.tel img{width:100%;height:auto;display:block;border-radius:12px;background:var(--surface-soft)}
+.tel figcaption{font-size:13.5px;color:var(--ink-soft);text-align:center;line-height:1.45;padding:0 4px 2px}
+.tel figcaption b{color:var(--ink);display:block;font-size:14.5px;margin-bottom:2px}
+
+/* demo interactiva */
+.demo-cta{background:linear-gradient(180deg,#ffffff,#f7fbf6);border:1px solid var(--line);border-radius:var(--radius-lg);padding:26px 24px;text-align:center;box-shadow:var(--shadow);margin-top:18px}
+.demo-cta h3{margin:0 0 6px;font-size:19px;color:var(--ink)}
+.demo-cta p{margin:0 0 16px;color:var(--ink-soft);font-size:15px}
+.demo-marco{margin-top:20px;display:none}
+.demo-marco.abierto{display:block}
+.marco-tel{max-width:390px;margin:0 auto;background:#1c2a1f;border-radius:26px;padding:10px;box-shadow:var(--shadow-lg)}
+.marco-tel iframe{display:block;width:100%;height:640px;border:0;border-radius:19px;background:#fff}
+.demo-nota{margin-top:10px;font-size:13px;color:var(--ink-soft);text-align:center}
+.btn-demo{border:0;cursor:pointer;font:inherit;font-weight:650;background:var(--brand-ink);color:#fff;padding:13px 26px;border-radius:11px;transition:background .15s,transform .1s}
+.btn-demo:hover{background:#356835}
+.btn-demo:active{transform:scale(.98)}
+
 /* accesibilidad: quien pide menos movimiento, no recibe animaciones */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -352,6 +378,11 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 <header class="barra" id="barra">
   <div class="wrap">
     <span class="marca"><span class="logobox" style="width:38px;height:38px;border-radius:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:21px;height:21px"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></span> FlujoStock</span>
+    <nav class="nav-landing" aria-label="Secciones">
+      <a href="#asi-se-ve">Cómo se ve</a>
+      <a href="#precio">Precio</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
     <a class="cta-barra" href="https://wa.me/56935078422?text=Hola%2C%20quiero%20ver%20FlujoStock%20en%20mi%20almac%C3%A9n"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9a8.4 8.4 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5z"/></svg><span class="tx">Hablar por WhatsApp</span></a>
   </div>
 </header>
@@ -415,6 +446,27 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
       <article class="paso reveal"><div class="n">2</div><h3>Cuando llega el camión, confirmas</h3><p>Miras qué llegó, escribes el costo y la app suma el stock. Te pregunta si quieres anotar la factura para no olvidar el vencimiento.</p></article>
       <article class="paso reveal"><div class="n">3</div><h3>La app hace la cuenta</h3><p>Ganancia real (ingresos − costo − mermas), IVA del mes, quién te debe y cuánto debes tú.</p></article>
       <article class="paso reveal"><div class="n">4</div><h3>Abres «¿Dónde está la plata?»</h3><p>Una pantalla. Qué tienes, qué debes y qué es tuyo de verdad. Nada más.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="asi-se-ve">
+  <div class="wrap">
+    <div class="sec-hd reveal">
+      <div class="kicker">Pruébalo ahora</div>
+      <h2>Esto no es un video. Es la app.</h2>
+      <p class="lead">Ábrela acá mismo y véndete algo. Es la aplicación real, con un almacén de ejemplo: toca un producto, agrégalo y cobra. No tienes que poner tu correo ni instalar nada.</p>
+    </div>
+    <div class="demo-cta reveal">
+      <h3>Prueba a vender</h3>
+      <p>Agrega 2 panes y una bebida, y mira el vuelto que te calcula.</p>
+      <button type="button" class="btn-demo" id="abrir-demo">Abrir la app aquí</button>
+    </div>
+    <div class="demo-marco" id="demo-marco">
+      <div class="marco-tel">
+        <iframe id="demo-iframe" title="Demo interactiva de FlujoStock" loading="lazy"></iframe>
+      </div>
+      <p class="demo-nota">Demo con datos de ejemplo · no se guarda nada tuyo</p>
     </div>
   </div>
 </section>
@@ -485,7 +537,7 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
         </article>
         <article class="grupo reveal">
           <div class="grupo-hd"><svg class="ico ico-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.5 11.5 11 14 15.5 9.5"/></svg><h4>Sin señal</h4></div>
-          <ul><li>Funciona completa sin internet</li><li>Todo se guarda en tu teléfono</li><li>Sincroniza solo cuando vuelve la señal</li><li>Respaldo que tú puedes iniciar</li></ul>
+          <ul><li>Aguanta los cortes de señal</li><li>Todo se guarda en tu teléfono</li><li>Sincroniza solo cuando vuelve la señal</li><li>Respaldo que tú puedes iniciar</li></ul>
         </article>
     </div>
   </div>
@@ -496,7 +548,7 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
     <div class="sec-hd reveal">
       <div class="kicker">Sin señal</div>
       <h2>Si se cae la señal, tu almacén no se cae contigo</h2>
-      <p class="lead">La app funciona entera sin internet. Vendes, cobras, cargas y cuadras igual. Cuando vuelve la señal, sincroniza sola.</p>
+      <p class="lead">Una vez instalada, la app aguanta los cortes de señal: vendes, cobras, cargas y cuadras igual. Cuando vuelve la señal, sincroniza sola. Lo único que necesita internet es la instalación inicial, y esa la hacemos contigo.</p>
     </div>
     <div class="offline">
       <article class="card reveal"><h3>Nada se pierde si se corta</h3><p>La venta se guarda en el teléfono al instante. La subida al servidor es un trabajo aparte que nunca bloquea la pantalla.</p></article>
@@ -519,7 +571,7 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
       <div class="monto">$25.000 <small>CLP al mes</small></div>
       <ul>
         <li>Todo el sistema completo, <b>desde el primer día</b></li>
-        <li><b>Funciona sin señal</b> y sincroniza solo</li>
+        <li><b>Aguanta los cortes de señal</b> y sincroniza solo</li>
         <li>Escáner de códigos con la cámara</li>
         <li>Mermas valoradas al costo real</li>
         <li>Aviso de quiebres y pedido sugerido</li>
@@ -536,7 +588,8 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
       <ul>
         <li><b>Te cargamos los productos.</b> No te dejamos con un tutorial: si quieres, cargamos tu catálogo contigo.</li>
         <li><b>Se prueba en tu mesón.</b> Lo usas con tus clientes antes de decidir.</li>
-        <li><b>Garantía de 30 días.</b> Si en un mes no te sirve, te devolvemos la plata. Sin preguntas.</li>
+        <li><b>Primero lo pruebas.</b> Se prueba en tu mesón con tus clientes antes de pagar nada.</li>
+        <li><b>Si no te sirve, te devolvemos la plata.</b> Escríbenos y te devolvemos el mes. Sin preguntas.</li>
         <li><b>Tus datos son tuyos.</b> Te los puedes llevar cuando quieras, incluso si decides no seguir.</li>
         <li><b>Sin contrato.</b> Si un mes no lo quieres, no lo pagas. No hay multa ni permanencia.</li>
       </ul>
@@ -561,7 +614,7 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
         </details>
         <details class="faq-item">
           <summary>¿Funciona con la señal mala del local?<span class="faq-mas" aria-hidden="true"></span></summary>
-          <p>Sí. Funciona completa sin internet. Cuando vuelve la señal, sincroniza sola.</p>
+          <p>Sí, una vez instalada. La app se instala una vez con internet (esa instalación la hacemos con usted) y después aguanta los cortes de señal: vende y cobra igual. Cuando vuelve la señal, sincroniza sola.</p>
         </details>
         <details class="faq-item">
           <summary>¿Me van a cobrar más por el cajero?<span class="faq-mas" aria-hidden="true"></span></summary>
@@ -593,6 +646,7 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
   <div class="wrap">
     <span class="logobox" style="width:22px;height:22px;border-radius:7px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg></span>
     FlujoStock · hecho en Chile para almacenes de barrio · Los montos de ejemplo son ilustrativos.
+    <br><a href="privacidad" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Política de privacidad</a>
   </div>
 </footer>
 
@@ -614,6 +668,25 @@ footer .wrap{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
     window.addEventListener('scroll', alScroll, { passive: true });
     alScroll();
   }
+
+  /* ---- Demo interactiva ----------------------------------------------
+     Se engancha SIEMPRE, antes de cualquier salida temprana. El iframe NO se
+     carga al abrir la página: los 1,3 MB de la app solo se descargan si el
+     visitante pulsa el botón. La landing sigue liviana. */
+  (function engancharDemo() {
+    var abrir = document.getElementById('abrir-demo');
+    var marco = document.getElementById('demo-marco');
+    var iframe = document.getElementById('demo-iframe');
+    if (!abrir || !marco || !iframe) return;
+    abrir.addEventListener('click', function () {
+      if (!iframe.getAttribute('src')) {
+        iframe.setAttribute('src', 'demo/');
+      }
+      marco.classList.add('abierto');
+      abrir.style.display = 'none';
+      try { marco.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    });
+  })();
 
   var piezas = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {
